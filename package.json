@@ -1,9 +1,10 @@
 {
   "name": "ez-dit-turtle-mode",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests.mjs"
+    "test": "node tests.mjs",
+    "dev": "python -m http.server 8080"
   }
 }

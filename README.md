@@ -1,110 +1,242 @@
 # EZ-DIT
 
-EZ-DIT (Electric Zay Defensive Interrupt Trainer) is a lightweight, browser-based Turtle Mode perception and defensive-interruption trainer for non-contact shadowboxing, cobra/reflex bag work, and heavy-bag work. It runs entirely on the device: there is no account, backend, camera access, or cloud database.
+EZ-DIT (Electric Zay Defensive Interrupt Trainer) v0.3 is a browser-based, non-contact defensive perception trainer. VOL is an invisible audio opponent: it announces one of twelve punch threats through a permanent sound alphabet, watches only coarse observable movement through the on-device camera, and adapts only when the evidence is clear.
 
-Turtle Mode v0.2 adds a structured incoming-threat language while preserving the v0.1 monotonic session clock, anti-rhythm timing, recovery lockout, round-end guard, pause/resume flow, local history, and offline installation.
+The app is a static progressive web app. It has no account, backend, cloud inference, telemetry, or package-install step.
 
-## Threat vocabulary
+## Safety and privacy
 
-Every eligible interruption now produces a structured ground-truth threat event with a stable event ID, schema version, strike family, target level, semantic hand role, round, session-relative time, actual monotonic timestamp, and opponent-state context.
+EZ-DIT is for non-contact practice. Use open space and a stable device position; stop if you feel pain, dizziness, or unsafe. It is not a boxing coach, medical device, safety system, intent detector, or proof that a technique is correct.
 
-The initial vocabulary is:
+- Camera audio is never requested.
+- Video and pose landmarks are processed in the browser with the bundled MediaPipe runtime and model.
+- The app does not record video, upload frames, or send camera data to a server.
+- Tactical fight memory exists only in RAM and resets at the start of every challenge.
+- Settings and compact session reports are saved in browser localStorage. Up to 100 recent reports are retained locally.
+- Clearing site data removes settings, history, the installed shell, and its local model cache.
 
-- strike families: `jab`, `rearStraight`, and `hook`
-- target levels: `head` and `body`
-- hand roles: `lead` and `rear` (never hard-coded to left or right)
-- opponent states: `read`, `probe`, `pressure`, and `reset`
+The camera layer is intentionally conservative. Missing, low-confidence, ambiguous, or very small movement becomes UNCLEAR rather than a guessed defense.
 
-The event is deliberately only ground truth for the incoming threat. EZ-DIT does not create a response event, claim that a defense was correct or wrong, deduct points, or infer technique. A future sensor or athlete-input layer can reference the threat's stable ID without changing the threat generator.
+## Quick start
 
-## Six-sound audio language
+Use Node.js 20 or newer for tests. Python is the only command used by the included development script.
 
-Strike family and target level encode different information:
+    npm run dev
 
-- the short temporal pattern and timbre identify jab, rear straight, or hook;
-- the pitch register identifies head (higher) or body (lower).
+Open http://localhost:8080, allow camera access, place the whole body in frame, and wait for the green tracking light. Do not open index.html through file://; service workers and camera permissions require an HTTP secure context. Localhost is treated as secure by current browsers.
 
-Each head/body pair uses the same family pattern in a different register. Threat sounds use short sine/triangle voices with conservative gain and soft attack/release envelopes; there is no speech synthesis and no square-wave threat blast. The Advanced / developer settings area includes six individually labelled audition buttons. These buttons are a test aid and do not advance the opponent engine, cue count, timing schedule, or history.
+For a normal hosted deployment, use HTTPS.
 
-## Opponent and timing architecture
+## Training modes
 
-Timing generation and threat selection are separate layers:
+### Rope
 
-1. `timing-core.js` samples the next bounded anti-rhythm interval.
-2. The app applies a bounded state/intensity spacing bias without leaving that timing window.
-3. The existing rAF-driven state machine waits for the scheduled time.
-4. `isCueEligible()` remains the final authority for active-round state, recovery lockout, and the round-end guard.
-5. Only after that gate succeeds does `threat-core.js` select one threat and probabilistically transition opponent state.
+Rope is a two-round observable curriculum with no HP, score, multiplier, opponent tactics, feints, or challenge memory. It requires one fixed VOL stance; Mix is not available.
 
-`READ` and `RESET` favor greater spacing, `PROBE` favors exploratory jab-like threats, and `PRESSURE` favors shorter valid spacing and can remain active after the athlete has had time to reorganize. Every transition remains probabilistic, there are no fixed combinations, and one eligible timing event produces exactly one threat.
+1. COACH systematically covers all twelve codes and every canonical defense option. The code and assigned solution appear before the sound. A clear wrong response is retried and reinforced later; UNCLEAR is neutral.
+2. RECOGNITION is sound-first. The code stays hidden until a clear response, and any canonical valid defense is accepted. Clear misses are retried and reinforced.
 
-The athlete-facing setup emphasizes rounds and four intensity presets: Technical, Standard, Pressure, and High. Each preset maps to a validated timing window, recovery lockout, and opponent-state profile. Exact duration, timing, lockout, cue-mode, and volume controls remain available under Advanced / developer settings for testing and custom sessions.
+Both rounds require an organized re-stack before the next rep. Rope produces a readiness report only, and Rope observations never seed a later VOL challenge.
 
-## Run locally
+### Amateur, Pro, and Champion
 
-The project has no build step or package dependencies. Serve the project directory with any static HTTP server; do not open `index.html` directly, because browsers disable service workers on `file://` pages.
+Every challenge starts at 20 HP. Difficulty changes VOL’s decision intent, tactical influence, and possible branch depth—not HP, damage, the configured response window, or attack-lull speed.
 
-For example, with Python installed:
+- Amateur is mostly single threats with occasional two-strike branches and lighter tactical pressure.
+- Pro can build occasional three-strike branches and weighs clear evidence more strongly.
+- Champion naturally works through one-to-three-strike branches, with a rare fourth continuation and the strongest response-aware choices.
 
-```powershell
-python -m http.server 8080
-```
+VOL can use Orthodox, Southpaw, or Mix. Mix holds a stance for multiple interactions and changes only around an internal reset; it does not alternate mechanically. The resolved stance is displayed before the next cue, while the threat identity remains hidden until its real sound time.
 
-Then open <http://localhost:8080>.
+Production feints are disabled in v0.3.
 
-## Test
+## Permanent twelve-sound alphabet
 
-With Node.js 20 or newer installed, run the dependency-free test suite:
+The threat codes are 1H through 6B:
 
-```powershell
-npm test
-```
+| Number | Strike family | Semantic hand | Damage on a clear miss |
+| --- | --- | --- | ---: |
+| 1 | Jab | Lead | 1 |
+| 2 | Cross / rear straight | Rear | 1 |
+| 3 | Lead hook | Lead | 3 |
+| 4 | Rear hook | Rear | 3 |
+| 5 | Lead uppercut | Lead | 4 |
+| 6 | Rear uppercut | Rear | 4 |
 
-The suite checks bounded random intervals, anti-rhythm behavior, recovery lockout, the round-end guard, real-timestamp statistics, threat vocabulary and semantic hand roles, probabilistic state validity, deterministic seeded/stub RNG reproduction, selection variety, and validated intensity mappings.
+H means head and B means body. Temporal shape and timbre encode the number/family. Target level changes only a shared pitch register: head is one octave above body. Cues are centered, short sine/triangle sounds with conservative gain; stereo position never leaks the hand.
 
-The v0.2 baseline is 25 tests total (15 timing tests plus 10 threat/opponent tests): 25 passed, 0 failed.
+Lead and rear are semantic roles resolved from VOL’s visible stance. They are never permanently hard-coded to left and right.
+
+Normal challenge play is sound-first. Optional visual labels and the twelve-button sound lab are developer/accessibility aids, not part of the scored audio test.
+
+## Locked defense map
+
+This is EZ-DIT’s product scoring map, not a claim that one defense is universally correct in boxing.
+
+- 1H accepts an outside slip or parry.
+- 2H accepts an outside slip.
+- 3H, 4H, 5H, and 6H require a pull with organized recovery.
+- Every body code requires the incoming-side elbow tuck/body shield while the opposite hand stays home.
+
+Outside-slip direction and incoming-side body protection resolve from VOL’s current stance and the threat’s lead/rear role. Rope and challenge grading both import the same canonical map from defense-map.js.
+
+## Challenge laws
+
+- Only one threat and one scoring window may be live at a time. A continuation is chosen only after the preceding threat is observed or closed neutrally.
+- A correct clear response scores +1, +2, +4, +8, and so on within the same Combo ID.
+- A clear wrong response deducts that threat’s damage once, breaks the score chain, and cannot later become correct.
+- UNCLEAR changes neither HP nor score, teaches VOL nothing, and breaks the chain.
+- A clear held commitment before the cue is anticipation: −1 score, no HP loss, once per hold until stable neutral re-arms it.
+- Tracking loss enters Coach Pause immediately. Timer, HP, score, and VOL freeze until stable full-body tracking returns and the countdown completes.
+- Bell, Coach Pause, manual pause, backgrounding, or audio cancellation closes unresolved contexts neutrally rather than inventing an outcome.
+- Passing requires all scheduled rounds to finish with HP above zero. Reaching zero HP, quitting, or ending early records a fail.
+
+Every generated threat carries one decision intent: TEST, ESTABLISH, BREAK, PRESSURE, RESET, or LURE.
+
+## How VOL learns during one challenge
+
+VOL’s tactical memory is evidence-bound:
+
+- Only clear correct or clear wrong observations enter memory. UNCLEAR and cancellations are ignored.
+- Recent observations carry more weight than older ones.
+- One repeat is noticed, two make a pattern possible, and three or more make it actionable.
+- Recent sequences are devalued to preserve baseline variety.
+- Exploitation is followed by a retest instead of endless repetition.
+- A miss is evidence, not permission to spam the same threat.
+
+The engine accepts an injectable random source, which makes its pure decision behavior reproducible in tests while production retains variety.
+
+## Camera, fairness, and Coach Pause
+
+The setup gate checks for a stable single-person full-body frame, visible hands/elbows and feet, usable light, and tracking confidence. Both front- and rear-facing cameras can be selected.
+
+MediaPipe Pose Landmarker runs locally in VIDEO mode. pose-adapter.js converts landmarks into normalized geometric signals. vision-core.js then produces coarse observable classes and chassis evidence for the pure scorer. It does not infer mental intent or claim perfect technique.
+
+The vision pipeline also enforces:
+
+- stable acquisition before Start is enabled;
+- a one-way first-response lock for each threat;
+- neutral UNCLEAR handling for weak or ambiguous evidence;
+- a deliberate neutral/re-stack requirement where the curriculum calls for it;
+- immediate tracking pause and stable reacquisition after framing loss.
+
+The synthetic camera fixture under Advanced / developer settings exists only for deterministic integration testing. It is not evidence of recognition accuracy and is never saved as the user’s camera preference.
+
+## Architecture
+
+The runtime flow is:
+
+    local camera
+        → pose-adapter.js (bundled MediaPipe)
+        → vision-core.js (observable evidence)
+        → defense-map.js / scoring-core.js
+        → report-core.js
+
+VOL’s independent decision flow is:
+
+    timing-core.js eligibility
+        → vol-core.js prepare decision and visible stance
+        → real cue timestamp and audio-language.js
+        → clear observation
+        → session-memory.js
+
+Rope uses rope-core.js and the same defense map. chassis-core.js aggregates conservative SLOPPY, SOLID, ADVANCED, or UNCLEAR chassis labels. app.js owns the browser state machine, camera lifecycle, pauses, round transitions, local history, and UI.
+
+The pure modules do not access the DOM and are covered by deterministic Node tests.
 
 ## Install and use offline
 
-Visit the app once while online so its service worker can cache the application shell. After the service worker activates, the timer, cues, settings, and local session history work without a network connection. Use the browser's **Install app** or **Add to Home Screen** command when available.
+Visit the hosted app once while online and keep the page open until the service worker has activated. The v0.3 cache is named ez-dit-static-v0.3.0.
 
-Audio still requires a user gesture in many browsers; starting or resuming a session provides that gesture. Fullscreen and screen wake lock are optional browser capabilities, so the session continues normally when either is unavailable or denied.
+The required cache includes the HTML/CSS/JavaScript shell, all core modules, the local Pose Landmarker model, and every bundled MediaPipe WASM variant. This is roughly a 40 MiB first install. Required assets are fail-closed: if any model/runtime file cannot be fetched or stored, the new worker does not activate and a previously working version remains in control. Icons and license documents are optional because they do not affect a training session.
 
-The app's visual threat label remains available when audio is disabled or temporarily unavailable. Settings and history stay backward-compatible with v0.1 records; older records simply do not contain v0.2 threat aggregates.
+After a successful install/cache, the full camera pipeline and audio trainer work without a network connection. Camera access can still depend on browser/OS permission policy, and private browsing or low storage quota can prevent installation.
 
-## Deploy
+To verify:
 
-Upload the complete directory to any static host. All application URLs are relative, so deployment works at a domain root or a repository subpath.
+1. Load the app online and wait for the service worker to become active.
+2. Reload once so the active worker controls the page.
+3. In browser developer tools, open Application → Cache Storage and confirm ez-dit-static-v0.3.0 contains pose_landmarker_lite.task, vision_bundle.mjs, and the WASM files.
+4. Select the developer-tools Offline network setting, or disconnect the device.
+5. Reload, turn the camera on, obtain a green full-body gate, audition a cue, and begin Rope or a challenge.
 
-- **GitHub Pages:** publish this directory from the repository root (or copy it to `docs/`) and select that folder in Pages settings.
-- **Netlify:** drag the directory into Netlify Drop, or deploy the repository with no build command and `.` as the publish directory.
-- **Vercel:** import the repository as a static project with no framework preset and `.` as the output directory.
+Audio requires a user gesture on many browsers; Start, Resume, and the sound-lab buttons provide one. Fullscreen, orientation lock, and screen wake lock are optional browser capabilities.
 
-Production PWA features require HTTPS. Static hosts normally provide it automatically; `localhost` is treated as secure for development.
+## Automated tests
 
-## Project files
+Run:
 
-```text
-index.html                 App shell
-styles.css                 Responsive visual design
-app.js                     Session state and UI behavior
-timing-core.js             Timing/randomization helpers
-timing-core.test.mjs        Dependency-free timing tests
-threat-core.js             Pure threat selection and opponent-state model
-threat-core.test.mjs        Threat vocabulary/state/intensity tests
-tests.mjs                   Portable single-process test entry point
-package.json                Test command and ES module metadata
-manifest.webmanifest       Install metadata
-sw.js                      Offline cache and update behavior
-icons/                     SVG and raster install icons
-tools/generate_icons.py    Reproducible raster icon generator
-```
+    npm test
 
-Settings and history are stored only in the current browser's `localStorage`. Clearing site data removes them.
+The v0.3 suite covers timing, the permanent audio language, stance-relative defense resolution, tactical memory, seeded VOL decisions, scoring laws, uncertainty and anticipation, vision gates, Rope curriculum behavior, chassis aggregation, and reports.
+
+Current verified result: 124 passed, 0 failed.
+
+Useful syntax checks:
+
+    node --check app.js
+    node --check sw.js
+    node --check pose-adapter.js
+    node --check vision-core.js
+    node --check vol-core.js
+
+## Manual acceptance checklist
+
+- Camera: allow permission; verify front/rear selection; frame the full body, hands/elbows, and feet; confirm poor light or lost framing blocks/pauses rather than guessing.
+- Rope: confirm COACH exposes code/solution before sound and requires re-stack; confirm RECOGNITION is sound-first and accepts every valid canonical option.
+- Challenge: run Amateur, Pro, and Champion; confirm all begin at 20 HP and use the same configured timing; confirm visible Orthodox/Southpaw/Mix stance precedes each cue.
+- Scoring: exercise correct, wrong, UNCLEAR, and pre-cue anticipation; confirm only clear evidence changes HP/score/memory.
+- Lifecycle: pause during a pending cue, background the page, cross a bell, and force tracking loss; confirm no cancelled threat is punished.
+- Reports: finish and quit sessions; confirm pass/fail laws, round reports, chassis summary, misses, uncertainty, and local history.
+- Audio: audition all twelve buttons at a comfortable volume; verify number shape remains recognizable and H/B changes register without a stereo hand tell.
+- Offline: complete the five-step cache test above and verify the real camera, not only the synthetic fixture.
+
+## Static deployment
+
+Upload the complete repository to any static host. There is no build output directory and no runtime package download.
+
+All app, manifest, icon, model, WASM, and service-worker URLs are relative to the service-worker scope, so deployment is safe at a domain root or repository subpath. Keep start_url, scope, and service-worker registration relative.
+
+The host must:
+
+- use HTTPS outside localhost;
+- preserve the repository paths and letter case;
+- serve .wasm files as application/wasm;
+- serve the .task model as a normal static binary rather than rewriting it to index.html;
+- provide enough storage/cache quota for the local runtime and model.
+
+For GitHub Pages, publish the repository root or an unchanged docs copy. For other static hosts, use no build command and publish the directory itself.
+
+## Key files
+
+| File | Responsibility |
+| --- | --- |
+| index.html, styles.css, app.js | Accessible static UI and browser state machine |
+| timing-core.js | Monotonic anti-rhythm scheduling and round guards |
+| audio-language.js | Permanent twelve-cue Web Audio vocabulary |
+| defense-map.js | Canonical strike definitions and scored defense rules |
+| session-memory.js, vol-core.js | Evidence-bound tactical memory and VOL decisions |
+| scoring-core.js | Pure challenge lifecycle, damage, score chain, and outcome laws |
+| pose-adapter.js, vision-core.js | Local MediaPipe adapter and conservative observable classification |
+| rope-core.js | Two-round curriculum and reinforcement rules |
+| chassis-core.js | Coarse organization evidence |
+| report-core.js | Approved compact round/challenge reports |
+| sw.js, manifest.webmanifest | Installable, subpath-safe offline shell |
+| vendor/mediapipe | Local Tasks Vision runtime, WASM variants, pose model, and notices |
+| tests.mjs and *.test.mjs | Dependency-free deterministic test suite |
+
+threat-core.js remains in the static package for backward compatibility with the v0.2 structured-threat tests and records; v0.3 challenge selection is owned by vol-core.js.
 
 ## Known limitations
 
-- EZ-DIT cannot observe the athlete, so it does not recognize responses or grade technique.
-- The opponent model is intentionally a small probabilistic foundation, not a visual opponent or tactical simulator.
-- Browser automation can verify that all six audio paths dispatch, but perceived comfort, family distinction, high/low relatedness, and recognizability in a real gym still require a human headphone check.
-- Audio, wake lock, fullscreen, installation, and storage quotas remain subject to browser/platform policy.
+- Single-person 2D pose estimation is sensitive to lighting, occlusion, camera angle, distance, clothing, and device performance.
+- Observable classes and chassis labels are coarse heuristics, not biomechanical assessment or coaching judgment.
+- Camera permissions and offline camera availability vary by browser and operating system.
+- The first offline install is large; storage pressure or private mode can reject it.
+- There is no account, sync, remote backup, microphone input, wearable integration, or cloud analysis.
+- Production feints are not enabled.
+- Sound recognizability, comfort, and real-room camera behavior still require human testing on each target device.
+
+## Third-party assets
+
+The locally bundled MediaPipe Tasks Vision runtime and Pose Landmarker asset are distributed with the included Apache 2.0 license, notice, package metadata, and upstream README under vendor/mediapipe. Keep that directory intact when redistributing the app.
