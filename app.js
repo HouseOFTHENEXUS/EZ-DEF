@@ -4,8 +4,14 @@ import {
   formatDuration,
   isCueEligible,
 } from './timing-core.js';
+import {
+  INTENSITY_IDS,
+  applyOpponentStateTimingBias,
+  createThreatEngine,
+  getTimingConfigForIntensity,
+} from './threat-core.js';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 const STORAGE = Object.freeze({
   settings: 'ezdit.settings.v1',
   history: 'ezdit.history.v1',
@@ -28,6 +34,7 @@ const WORK_STATES = Object.freeze({
 
 const DEFAULT_SETTINGS = Object.freeze({
   rounds: 3,
+  intensity: 'standard',
   roundDuration: 180,
   restDuration: 60,
   minInterval: 2.5,
@@ -43,6 +50,11 @@ const CUE_STRONG_MS = 220;
 const CUE_WORD_MS = 500;
 const END_GUARD_MS = 1000;
 const MAX_HISTORY = 100;
+const STRIKE_LABELS = Object.freeze({
+  jab: 'JAB',
+  rearStraight: 'REAR 2',
+  hook: 'HOOK',
+});
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -81,6 +93,7 @@ const dom = {
   endButton: $('#end-button'),
   cueOverlay: $('#cue-overlay'),
   cueWord: $('#cue-word'),
+  cueContext: $('#cue-context'),
   pauseOverlay: $('#pause-overlay'),
   pausePosition: $('#pause-position'),
   resumeButton: $('#resume-button'),
@@ -110,6 +123,8 @@ const dom = {
   resetDefaultsModal: $('#reset-defaults-modal'),
   cancelResetDefaults: $('#cancel-reset-defaults'),
   confirmResetDefaults: $('#confirm-reset-defaults'),
+  auditionButtons: $$('[data-audition-family][data-audition-level]'),
+  auditionStatus: $('#audio-audition-status'),
   liveRegion: $('#live-region'),
 };
 
@@ -119,6 +134,7 @@ class ToneEngine {
     this.output = null;
     this.volume = DEFAULT_SETTINGS.volume;
     this.available = true;
+    this.previewSources = new Set();
   }
 
   prepare() {
@@ -153,7 +169,7 @@ class ToneEngine {
     return Boolean(this.context && this.output && this.context.state === 'running');
   }
 
-  tone({ frequency, endFrequency = frequency, start = 0, duration = 0.1, type = 'sine', gain = 0.2 }) {
+  tone({ frequency, endFrequency = frequency, start = 0, duration = 0.1, type = 'sine', gain = 0.2, preview = false }) {
     if (!this.context || !this.output || this.context.state !== 'running') return;
     const now = this.context.currentTime + start;
     const oscillator = this.context.createOscillator();
@@ -166,13 +182,56 @@ class ToneEngine {
     envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     oscillator.connect(envelope);
     envelope.connect(this.output);
+    if (preview) {
+      const source = { oscillator, envelope };
+      this.previewSources.add(source);
+      oscillator.addEventListener('ended', () => this.previewSources.delete(source), { once: true });
+    }
     oscillator.start(now);
     oscillator.stop(now + duration + 0.02);
+    return oscillator;
   }
 
-  cue() {
-    this.tone({ frequency: 1280, endFrequency: 760, duration: 0.115, type: 'square', gain: 0.2 });
-    this.tone({ frequency: 620, endFrequency: 470, duration: 0.09, type: 'triangle', gain: 0.12 });
+  stopPreview() {
+    const now = this.context?.currentTime;
+    this.previewSources.forEach(({ oscillator, envelope }) => {
+      try {
+        if (Number.isFinite(now)) {
+          if (typeof envelope.gain.cancelAndHoldAtTime === 'function') {
+            envelope.gain.cancelAndHoldAtTime(now);
+            envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+          } else {
+            envelope.gain.cancelScheduledValues(now);
+            envelope.gain.setTargetAtTime(0.0001, now, 0.004);
+          }
+          oscillator.stop(now + 0.018);
+        } else oscillator.stop();
+      } catch { /* The sample may already have ended. */ }
+    });
+    this.previewSources.clear();
+  }
+
+  threat({ strikeFamily, targetLevel }, { preview = false } = {}) {
+    if (preview) this.stopPreview();
+    const register = targetLevel === 'head' ? 720 : 320;
+    const voice = (options) => this.tone({ ...options, preview });
+
+    // Family is encoded by temporal shape/timbre. Target level only transposes
+    // that same family shape between a high and low register.
+    if (strikeFamily === 'jab') {
+      voice({ frequency: register * 1.14, endFrequency: register, duration: 0.082, type: 'sine', gain: 0.14 });
+      voice({ frequency: register * 0.57, endFrequency: register * 0.5, duration: 0.07, type: 'triangle', gain: 0.055 });
+      return;
+    }
+    if (strikeFamily === 'rearStraight') {
+      voice({ frequency: register * 0.78, endFrequency: register, duration: 0.075, type: 'triangle', gain: 0.095 });
+      voice({ frequency: register * 1.08, endFrequency: register * 0.9, start: 0.065, duration: 0.105, type: 'sine', gain: 0.13 });
+      return;
+    }
+    if (strikeFamily === 'hook') {
+      voice({ frequency: register * 0.68, endFrequency: register * 1.28, duration: 0.145, type: 'triangle', gain: 0.105 });
+      voice({ frequency: register * 1.24, endFrequency: register * 0.82, start: 0.072, duration: 0.105, type: 'sine', gain: 0.075 });
+    }
   }
 
   roundStart() {
@@ -193,6 +252,7 @@ class ToneEngine {
 }
 
 const audio = new ToneEngine();
+let auditionGeneration = 0;
 
 function sessionAudioEnabled() {
   return runtime.settings.cueMode !== 'visual' && runtime.audioReady && audio.isReady();
@@ -209,12 +269,14 @@ const runtime = {
   countdownStartedAt: 0,
   countdownPurpose: 'start',
   intervalGenerator: null,
+  threatEngine: null,
   nextCueAt: null,
   lastCueAnchorAt: 0,
   cueStartedAt: 0,
   lockoutEndsAt: 0,
   boxLabelUntil: 0,
   cueEvents: [],
+  lastThreat: null,
   roundCueCounts: [],
   pauseSnapshot: null,
   countdownPausedPurpose: null,
@@ -284,6 +346,7 @@ function loadSettings() {
 function sanitizeSettings(candidate, strict = true) {
   const settings = {
     rounds: Number(candidate.rounds),
+    intensity: String(candidate.intensity || DEFAULT_SETTINGS.intensity).toLowerCase(),
     roundDuration: Number(candidate.roundDuration),
     restDuration: Number(candidate.restDuration),
     minInterval: Number(candidate.minInterval),
@@ -296,6 +359,9 @@ function sanitizeSettings(candidate, strict = true) {
   const errors = [];
   if (!Number.isInteger(settings.rounds) || settings.rounds < 1 || settings.rounds > 12) {
     errors.push('Choose between 1 and 12 rounds.');
+  }
+  if (!INTENSITY_IDS.includes(settings.intensity)) {
+    errors.push('Choose a valid intensity.');
   }
   if (!Number.isFinite(settings.roundDuration) || settings.roundDuration < 15 || settings.roundDuration > 3600) {
     errors.push('Round duration must be between 15 seconds and 60 minutes.');
@@ -335,6 +401,7 @@ function getFormSettings() {
   const selectedRestDuration = formData.get('restDuration');
   return sanitizeSettings({
     rounds: formData.get('rounds'),
+    intensity: formData.get('intensity') ?? DEFAULT_SETTINGS.intensity,
     roundDuration: selectedRoundDuration === 'custom' ? formData.get('roundDurationCustom') : selectedRoundDuration,
     restDuration: selectedRestDuration === 'custom' ? formData.get('restDurationCustom') : selectedRestDuration,
     minInterval: formData.get('minInterval'),
@@ -369,6 +436,8 @@ function setFormSettings(settings) {
   });
   const cue = dom.form.querySelector(`[name="cueMode"][value="${settings.cueMode}"]`);
   if (cue) cue.checked = true;
+  const intensity = dom.form.querySelector(`[name="intensity"][value="${settings.intensity}"]`);
+  if (intensity) intensity.checked = true;
   updateVolumeOutput();
   updateCustomDurationFields();
   updateIntervalValidation();
@@ -419,7 +488,17 @@ function cancelPendingStart() {
   runtime.startGuard = false;
 }
 
+function cancelAudition({ resetStatus = false } = {}) {
+  auditionGeneration += 1;
+  audio.stopPreview();
+  dom.auditionButtons.forEach((button) => { button.disabled = false; });
+  if (resetStatus && dom.auditionStatus) {
+    dom.auditionStatus.textContent = 'Select a cue to audition it.';
+  }
+}
+
 function showView(name, { focus = true } = {}) {
+  if (name !== 'setup') cancelAudition();
   if (runtime.startGuard && name !== 'training') {
     runtime.startGeneration += 1;
     runtime.startGuard = false;
@@ -534,6 +613,20 @@ function updatePresetSelection() {
   });
 }
 
+function applyIntensityPreset(intensity) {
+  const timing = getTimingConfigForIntensity(intensity);
+  const values = {
+    minInterval: timing.minCueIntervalMs / 1000,
+    maxInterval: timing.maxCueIntervalMs / 1000,
+    recoveryLockout: timing.recoveryLockoutMs / 1000,
+  };
+  Object.entries(values).forEach(([name, value]) => {
+    const input = dom.form?.elements.namedItem(name);
+    if (input) input.value = String(value);
+  });
+  updateIntervalValidation();
+}
+
 function createGenerator(settings) {
   return createIntervalGenerator({
     minMs: settings.minInterval * 1000,
@@ -544,9 +637,18 @@ function createGenerator(settings) {
 
 function nextIntervalMs() {
   if (!runtime.intervalGenerator) runtime.intervalGenerator = createGenerator(runtime.settings);
-  if (typeof runtime.intervalGenerator === 'function') return runtime.intervalGenerator();
-  if (typeof runtime.intervalGenerator.next === 'function') return runtime.intervalGenerator.next();
-  throw new Error('Interval generator is unavailable.');
+  let interval;
+  if (typeof runtime.intervalGenerator === 'function') interval = runtime.intervalGenerator();
+  else if (typeof runtime.intervalGenerator.next === 'function') interval = runtime.intervalGenerator.next();
+  else throw new Error('Interval generator is unavailable.');
+
+  if (!runtime.threatEngine) return interval;
+  return applyOpponentStateTimingBias(interval, {
+    intensity: runtime.settings.intensity,
+    state: runtime.threatEngine.getState(),
+    minMs: runtime.settings.minInterval * 1000,
+    maxMs: runtime.settings.maxInterval * 1000,
+  });
 }
 
 function scheduleNextCue(anchorTime) {
@@ -617,12 +719,14 @@ function resetRuntime(settings) {
     countdownStartedAt: 0,
     countdownPurpose: 'start',
     intervalGenerator: createGenerator(settings),
+    threatEngine: createThreatEngine({ rng: secureRandom, intensity: settings.intensity }),
     nextCueAt: null,
     lastCueAnchorAt: 0,
     cueStartedAt: 0,
     lockoutEndsAt: 0,
     boxLabelUntil: 0,
     cueEvents: [],
+    lastThreat: null,
     roundCueCounts: Array(settings.rounds).fill(0),
     pauseSnapshot: null,
     countdownPausedPurpose: null,
@@ -645,6 +749,7 @@ function cancelPendingResume() {
 
 async function beginSession(settings) {
   if (runtime.startGuard || ![STATES.SETUP, STATES.SESSION_COMPLETE].includes(runtime.state)) return;
+  cancelAudition();
   runtime.startGuard = true;
   const originState = runtime.state;
   const generation = ++runtime.startGeneration;
@@ -778,13 +883,22 @@ function fireCue(now) {
   }
 
   const actualInterval = now - runtime.lastCueAnchorAt;
-  runtime.cueEvents.push({
+  const sessionRelativeAtMs = (runtime.currentRound - 1) * runtime.settings.roundDuration * 1000
+    + Math.max(0, now - runtime.roundStartedAt);
+  const scheduledTimestampMs = runtime.nextCueAt;
+  const threat = runtime.threatEngine.nextThreat({
     round: runtime.currentRound,
+    actualTimestampMs: now,
+    atMs: sessionRelativeAtMs,
+  });
+  const cueEvent = Object.freeze({
+    ...threat,
     timestamp: now,
-    atMs: (runtime.currentRound - 1) * runtime.settings.roundDuration * 1000
-      + Math.max(0, now - runtime.roundStartedAt),
+    scheduledTimestampMs,
     intervalMs: actualInterval,
   });
+  runtime.cueEvents.push(cueEvent);
+  runtime.lastThreat = cueEvent;
   runtime.roundCueCounts[runtime.currentRound - 1] += 1;
   runtime.lastCueAnchorAt = now;
   runtime.cueStartedAt = now;
@@ -807,19 +921,29 @@ function fireCue(now) {
       }
     });
   }
-  if (visual) showCue();
-  if (audible) audio.cue();
+  if (visual) showCue(cueEvent);
+  if (audible) audio.threat(cueEvent);
   if (dom.trainingStatus) dom.trainingStatus.textContent = 'DEFEND · RECOVER';
 }
 
-function showCue() {
+function showCue(threat = runtime.lastThreat) {
   if (!dom.cueOverlay) return;
   dom.cueOverlay.classList.add('is-visible');
   dom.cueOverlay.classList.remove('is-receding');
   dom.cueOverlay.classList.add('is-active', 'is-strong');
   dom.cueOverlay.setAttribute('aria-hidden', 'false');
   if (dom.trainingView) dom.trainingView.dataset.cueActive = 'true';
-  if (dom.cueWord) dom.cueWord.textContent = 'DEFEND';
+  if (dom.cueWord) {
+    const family = STRIKE_LABELS[threat?.strikeFamily] || 'DEFEND';
+    const level = threat?.targetLevel?.toUpperCase();
+    dom.cueWord.textContent = level ? `${family}\n${level}` : family;
+  }
+  if (dom.cueContext) {
+    const role = threat?.handRole?.toUpperCase();
+    dom.cueContext.textContent = role
+      ? `${role} HAND · INTERRUPT / SOLVE / RESET`
+      : 'INTERRUPT / SOLVE / RESET';
+  }
 }
 
 function hideCue() {
@@ -1095,6 +1219,21 @@ function formatStatSeconds(milliseconds) {
   return milliseconds === null || !Number.isFinite(milliseconds) ? '—' : `${(milliseconds / 1000).toFixed(1)} sec`;
 }
 
+function summarizeThreats(events) {
+  const summary = {
+    strikeFamily: { jab: 0, rearStraight: 0, hook: 0 },
+    targetLevel: { head: 0, body: 0 },
+    opponentState: { read: 0, probe: 0, pressure: 0, reset: 0 },
+  };
+  events.forEach((event) => {
+    if (Object.hasOwn(summary.strikeFamily, event.strikeFamily)) summary.strikeFamily[event.strikeFamily] += 1;
+    if (Object.hasOwn(summary.targetLevel, event.targetLevel)) summary.targetLevel[event.targetLevel] += 1;
+    const state = event.opponentContext?.state;
+    if (Object.hasOwn(summary.opponentState, state)) summary.opponentState[state] += 1;
+  });
+  return summary;
+}
+
 function completeSession() {
   runtime.state = STATES.SESSION_COMPLETE;
   cancelAnimationFrame(runtime.rafId);
@@ -1114,6 +1253,7 @@ function completeSession() {
     completedAt: new Date().toISOString(),
     startedAt: runtime.sessionStartedWallTime,
     rounds: runtime.settings.rounds,
+    intensity: runtime.settings.intensity,
     roundDuration: runtime.settings.roundDuration,
     activeTrainingSeconds: runtime.settings.rounds * runtime.settings.roundDuration,
     cueCount: runtime.cueEvents.length,
@@ -1122,6 +1262,8 @@ function completeSession() {
     shortestIntervalMs: stats.shortestMs,
     longestIntervalMs: stats.longestMs,
     settings: { ...runtime.settings },
+    threatSchemaVersion: 1,
+    threatSummary: summarizeThreats(runtime.cueEvents),
     selfRating: null,
   };
   runtime.activeHistoryId = historyEntry.id;
@@ -1208,7 +1350,7 @@ function historyCard(entry) {
   if (entry.selfRating?.organization) ratingPieces.push(`Organization ${entry.selfRating.organization}/5`);
   if (entry.selfRating?.caught) ratingPieces.push(`Caught: ${entry.selfRating.caught}`);
   details.append(
-    cell('Session', `${readableDate(entry.completedAt)}${ratingPieces.length ? ` · ${ratingPieces.join(' · ')}` : ''}`),
+    cell('Session', `${readableDate(entry.completedAt)} · ${(entry.intensity || entry.settings?.intensity || 'legacy').toUpperCase()}${ratingPieces.length ? ` · ${ratingPieces.join(' · ')}` : ''}`),
     cell('Rounds / time', `${entry.rounds} · ${formatDuration((entry.activeTrainingSeconds ?? entry.rounds * entry.roundDuration) * 1000)}`),
     cell('Interruptions', String(entry.cueCount)),
     cell('Average interval', formatStatSeconds(entry.averageIntervalMs)),
@@ -1254,6 +1396,41 @@ function tick(now) {
   }
 }
 
+async function auditionThreat(button) {
+  if (!button || !dom.setupView || dom.setupView.hidden) return;
+  cancelPendingStart();
+  const generation = ++auditionGeneration;
+  dom.auditionButtons.forEach((item) => { item.disabled = true; });
+  if (dom.auditionStatus) dom.auditionStatus.textContent = 'Preparing sound…';
+  audio.stopPreview();
+  const volume = Number(dom.form?.elements.namedItem('volume')?.value ?? DEFAULT_SETTINGS.volume);
+  audio.setVolume(volume);
+  if (volume <= 0) {
+    dom.auditionButtons.forEach((item) => { item.disabled = false; });
+    if (dom.auditionStatus) dom.auditionStatus.textContent = 'Cue volume is muted. Raise the volume to audition a sound.';
+    return;
+  }
+  const ready = await audio.prepare();
+
+  const setupVisible = dom.setupView && !dom.setupView.hidden
+    && [STATES.SETUP, STATES.SESSION_COMPLETE].includes(runtime.state);
+  if (generation !== auditionGeneration || !setupVisible) return;
+
+  dom.auditionButtons.forEach((item) => { item.disabled = false; });
+  const family = button.dataset.auditionFamily;
+  const targetLevel = button.dataset.auditionLevel;
+  const familyLabel = STRIKE_LABELS[family] === 'REAR 2' ? 'Rear straight' : STRIKE_LABELS[family];
+  if (!ready) {
+    if (dom.auditionStatus) dom.auditionStatus.textContent = 'Audio is unavailable. Check browser audio permission and try again.';
+    return;
+  }
+
+  audio.threat({ strikeFamily: family, targetLevel }, { preview: true });
+  if (dom.auditionStatus) {
+    dom.auditionStatus.textContent = `Played ${familyLabel} — ${targetLevel} register.`;
+  }
+}
+
 function wireEvents() {
   dom.form?.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -1267,6 +1444,7 @@ function wireEvents() {
 
   dom.form?.addEventListener('input', (event) => {
     cancelPendingStart();
+    if (event.target.name === 'intensity') applyIntensityPreset(event.target.value);
     if (event.target.name === 'volume') updateVolumeOutput();
     if (event.target.name === 'roundDuration' || event.target.name === 'restDuration') updateCustomDurationFields();
     if (['minInterval', 'maxInterval', 'recoveryLockout'].includes(event.target.name)) updateIntervalValidation();
@@ -1295,10 +1473,15 @@ function wireEvents() {
   };
   dom.resetDefaults?.addEventListener('click', () => {
     cancelPendingStart();
+    cancelAudition();
     setModal(dom.resetDefaultsModal, true, dom.cancelResetDefaults);
   });
   dom.cancelResetDefaults?.addEventListener('click', () => setModal(dom.resetDefaultsModal, false));
   dom.confirmResetDefaults?.addEventListener('click', applyDefaults);
+
+  dom.auditionButtons.forEach((button) => {
+    button.addEventListener('click', () => auditionThreat(button));
+  });
 
   dom.fullscreenButton?.addEventListener('click', enterFullscreen);
   dom.pauseButton?.addEventListener('click', () => pauseSession());

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#090d12">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="EZ-DIT Turtle Mode is an unpredictable defensive interruption timer for non-contact shadowboxing.">
+    <meta name="description" content="EZ-DIT Turtle Mode delivers stateful incoming-threat cues for non-contact shadowboxing and bag work.">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>EZ-DIT — Turtle Mode</title>
@@ -39,12 +39,12 @@
         <section id="setup-view" class="view setup-view" data-view="setup" aria-labelledby="setup-title">
           <div class="view-frame setup-layout">
             <header class="setup-intro">
-              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> TURTLE MODE / V0.1</p>
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> TURTLE MODE / V0.2</p>
               <p class="product-expansion">Electric Zay Defensive Interrupt Trainer</p>
               <h1 id="setup-title">Stay available<br><span>under interruption.</span></h1>
-              <p class="lead">Shadowbox naturally. When the defensive cue appears, interrupt your current action, defend, regain your boxing position, and continue.</p>
+              <p class="lead">Box naturally. When an incoming-threat cue interrupts you, choose your defense, regain your boxing position, and continue.</p>
 
-              <div class="training-loop" aria-label="Training loop">
+              <div class="training-loop" role="group" aria-label="Training loop">
                 <span>Free boxing</span>
                 <span aria-hidden="true">→</span>
                 <strong>Defend</strong>
@@ -68,8 +68,8 @@
                 <button id="reset-defaults" class="text-button" type="button">Reset defaults</button>
               </div>
 
-              <div class="settings-grid">
-                <div class="setting-card setting-card--compact">
+              <div class="primary-settings-grid">
+                <div class="setting-card setting-card--compact primary-setting">
                   <label for="rounds-input">Number of rounds</label>
                   <div class="number-control">
                     <input id="rounds-input" name="rounds" type="number" inputmode="numeric" min="1" max="12" step="1" value="3" required aria-describedby="rounds-help">
@@ -78,97 +78,162 @@
                   <small id="rounds-help">Choose 1–12 rounds.</small>
                 </div>
 
-                <div class="setting-card setting-card--compact">
-                  <label for="round-duration">Round duration</label>
-                  <div class="select-control">
-                    <select id="round-duration" name="roundDuration" required>
-                      <option value="60">1:00</option>
-                      <option value="120">2:00</option>
-                      <option value="180" selected>3:00</option>
-                      <option value="custom">Custom</option>
-                    </select>
-                  </div>
-                  <div id="round-duration-custom-field" class="custom-duration" hidden>
-                    <label for="round-duration-custom">Custom seconds</label>
-                    <input id="round-duration-custom" name="roundDurationCustom" type="number" inputmode="numeric" min="15" max="3600" step="5" value="180">
-                  </div>
-                </div>
-
-                <div class="setting-card setting-card--compact">
-                  <label for="rest-duration">Rest duration</label>
-                  <div class="select-control">
-                    <select id="rest-duration" name="restDuration" required>
-                      <option value="30">0:30</option>
-                      <option value="60" selected>1:00</option>
-                      <option value="90">1:30</option>
-                      <option value="custom">Custom</option>
-                    </select>
-                  </div>
-                  <div id="rest-duration-custom-field" class="custom-duration" hidden>
-                    <label for="rest-duration-custom">Custom seconds</label>
-                    <input id="rest-duration-custom" name="restDurationCustom" type="number" inputmode="numeric" min="0" max="1800" step="5" value="60">
-                  </div>
-                </div>
-
-                <fieldset class="setting-card setting-card--wide interval-card" aria-describedby="interval-help interval-error">
-                  <legend>Cue timing window</legend>
-                  <div class="paired-inputs">
+                <fieldset class="setting-card intensity-card" aria-describedby="intensity-help">
+                  <legend>Intensity</legend>
+                  <div class="intensity-options">
                     <label>
-                      <span>Minimum</span>
-                      <span class="input-with-unit">
-                        <input id="min-interval" name="minInterval" type="number" inputmode="decimal" min="0.5" max="30" step="0.1" value="2.5" required>
-                        <span>SEC</span>
+                      <input id="intensity-technical" type="radio" name="intensity" value="technical">
+                      <span class="intensity-option">
+                        <strong>Technical</strong>
+                        <small>More space to read</small>
                       </span>
                     </label>
-                    <span class="range-divider" aria-hidden="true">TO</span>
                     <label>
-                      <span>Maximum</span>
-                      <span class="input-with-unit">
-                        <input id="max-interval" name="maxInterval" type="number" inputmode="decimal" min="0.6" max="60" step="0.1" value="6" required>
-                        <span>SEC</span>
+                      <input id="intensity-standard" type="radio" name="intensity" value="standard" checked>
+                      <span class="intensity-option">
+                        <strong>Standard</strong>
+                        <small>Balanced default</small>
+                      </span>
+                    </label>
+                    <label>
+                      <input id="intensity-pressure" type="radio" name="intensity" value="pressure">
+                      <span class="intensity-option">
+                        <strong>Pressure</strong>
+                        <small>Busier threat reads</small>
+                      </span>
+                    </label>
+                    <label>
+                      <input id="intensity-high" type="radio" name="intensity" value="high">
+                      <span class="intensity-option">
+                        <strong>High</strong>
+                        <small>Shortest spacing</small>
                       </span>
                     </label>
                   </div>
-                  <small id="interval-help">Each interruption is generated dynamically inside this range.</small>
-                  <small id="interval-error" class="field-error" role="alert" hidden>Maximum interval must be greater than minimum.</small>
+                  <small id="intensity-help">Controls timing pressure and how the simulated opponent behaves.</small>
                 </fieldset>
-
-                <div class="setting-card setting-card--compact">
-                  <label for="recovery-lockout">Recovery lockout</label>
-                  <div class="input-with-unit">
-                    <input id="recovery-lockout" name="recoveryLockout" type="number" inputmode="decimal" min="0.25" max="10" step="0.05" value="1.25" required>
-                    <span>SEC</span>
-                  </div>
-                  <small>No cue can overlap this recovery window.</small>
-                </div>
-
-                <fieldset class="setting-card setting-card--wide cue-mode-card">
-                  <legend>Cue type</legend>
-                  <div class="segmented-control">
-                    <label>
-                      <input type="radio" name="cueMode" value="both" checked>
-                      <span>Visual + Audio</span>
-                    </label>
-                    <label>
-                      <input type="radio" name="cueMode" value="visual">
-                      <span>Visual only</span>
-                    </label>
-                    <label>
-                      <input type="radio" name="cueMode" value="audio">
-                      <span>Audio only</span>
-                    </label>
-                  </div>
-                </fieldset>
-
-                <div class="setting-card setting-card--wide volume-card">
-                  <div class="label-row">
-                    <label for="volume">Cue volume</label>
-                    <output id="volume-output" for="volume">70%</output>
-                  </div>
-                  <input id="volume" class="range-input" name="volume" type="range" min="0" max="1" step="0.05" value="0.7">
-                  <div class="range-labels" aria-hidden="true"><span>Quiet</span><span>Full</span></div>
-                </div>
               </div>
+
+              <details id="advanced-settings" class="advanced-settings">
+                <summary>
+                  <span>Advanced / developer settings</span>
+                  <small>Durations, timing, cue output, and sound lab</small>
+                </summary>
+                <div class="advanced-settings__body">
+                  <div class="settings-grid">
+                    <div class="setting-card setting-card--compact">
+                      <label for="round-duration">Round duration</label>
+                      <div class="select-control">
+                        <select id="round-duration" name="roundDuration" required>
+                          <option value="60">1:00</option>
+                          <option value="120">2:00</option>
+                          <option value="180" selected>3:00</option>
+                          <option value="custom">Custom</option>
+                        </select>
+                      </div>
+                      <div id="round-duration-custom-field" class="custom-duration" hidden>
+                        <label for="round-duration-custom">Custom seconds</label>
+                        <input id="round-duration-custom" name="roundDurationCustom" type="number" inputmode="numeric" min="15" max="3600" step="5" value="180">
+                      </div>
+                    </div>
+
+                    <div class="setting-card setting-card--compact">
+                      <label for="rest-duration">Rest duration</label>
+                      <div class="select-control">
+                        <select id="rest-duration" name="restDuration" required>
+                          <option value="30">0:30</option>
+                          <option value="60" selected>1:00</option>
+                          <option value="90">1:30</option>
+                          <option value="custom">Custom</option>
+                        </select>
+                      </div>
+                      <div id="rest-duration-custom-field" class="custom-duration" hidden>
+                        <label for="rest-duration-custom">Custom seconds</label>
+                        <input id="rest-duration-custom" name="restDurationCustom" type="number" inputmode="numeric" min="0" max="1800" step="5" value="60">
+                      </div>
+                    </div>
+
+                    <fieldset class="setting-card setting-card--wide interval-card" aria-describedby="interval-help interval-error">
+                      <legend>Cue timing window</legend>
+                      <div class="paired-inputs">
+                        <label>
+                          <span>Minimum</span>
+                          <span class="input-with-unit">
+                            <input id="min-interval" name="minInterval" type="number" inputmode="decimal" min="0.5" max="30" step="0.1" value="2.5" required>
+                            <span>SEC</span>
+                          </span>
+                        </label>
+                        <span class="range-divider" aria-hidden="true">TO</span>
+                        <label>
+                          <span>Maximum</span>
+                          <span class="input-with-unit">
+                            <input id="max-interval" name="maxInterval" type="number" inputmode="decimal" min="0.6" max="60" step="0.1" value="6" required>
+                            <span>SEC</span>
+                          </span>
+                        </label>
+                      </div>
+                      <small id="interval-help">Each interruption is generated dynamically inside this range.</small>
+                      <small id="interval-error" class="field-error" role="alert" hidden>Maximum interval must be greater than minimum.</small>
+                    </fieldset>
+
+                    <div class="setting-card setting-card--compact">
+                      <label for="recovery-lockout">Recovery lockout</label>
+                      <div class="input-with-unit">
+                        <input id="recovery-lockout" name="recoveryLockout" type="number" inputmode="decimal" min="0.25" max="10" step="0.05" value="1.25" required>
+                        <span>SEC</span>
+                      </div>
+                      <small>No cue can overlap this recovery window.</small>
+                    </div>
+
+                    <fieldset class="setting-card setting-card--wide cue-mode-card">
+                      <legend>Cue type</legend>
+                      <div class="segmented-control">
+                        <label>
+                          <input type="radio" name="cueMode" value="both" checked>
+                          <span>Visual + Audio</span>
+                        </label>
+                        <label>
+                          <input type="radio" name="cueMode" value="visual">
+                          <span>Visual only</span>
+                        </label>
+                        <label>
+                          <input type="radio" name="cueMode" value="audio">
+                          <span>Audio only</span>
+                        </label>
+                      </div>
+                    </fieldset>
+
+                    <div class="setting-card setting-card--wide volume-card">
+                      <div class="label-row">
+                        <label for="volume">Cue volume</label>
+                        <output id="volume-output" for="volume">70%</output>
+                      </div>
+                      <input id="volume" class="range-input" name="volume" type="range" min="0" max="1" step="0.05" value="0.7">
+                      <div class="range-labels" aria-hidden="true"><span>Quiet</span><span>Full</span></div>
+                    </div>
+                  </div>
+
+                  <section class="audio-audition" aria-labelledby="audio-audition-title" aria-describedby="audio-audition-note">
+                    <div class="audio-audition__heading">
+                      <div>
+                        <p class="section-index">SIX-CUE SOUND LAB</p>
+                        <h3 id="audio-audition-title">Audition threat language</h3>
+                      </div>
+                      <span class="developer-badge">DEV</span>
+                    </div>
+                    <p id="audio-audition-note">Family comes from the sound pattern; target level comes from its high or low register. Lead and rear describe stance roles—never a hard-coded left or right hand.</p>
+                    <div class="audition-grid" role="group" aria-label="Threat cue samples">
+                      <button id="audition-jab-head" class="audition-button" type="button" data-audition-family="jab" data-audition-level="head"><strong>Jab</strong><span>Head / high</span></button>
+                      <button id="audition-jab-body" class="audition-button" type="button" data-audition-family="jab" data-audition-level="body"><strong>Jab</strong><span>Body / low</span></button>
+                      <button id="audition-rear-straight-head" class="audition-button" type="button" data-audition-family="rearStraight" data-audition-level="head"><strong>Rear straight</strong><span>Head / high</span></button>
+                      <button id="audition-rear-straight-body" class="audition-button" type="button" data-audition-family="rearStraight" data-audition-level="body"><strong>Rear straight</strong><span>Body / low</span></button>
+                      <button id="audition-hook-head" class="audition-button" type="button" data-audition-family="hook" data-audition-level="head"><strong>Hook</strong><span>Head / high</span></button>
+                      <button id="audition-hook-body" class="audition-button" type="button" data-audition-family="hook" data-audition-level="body"><strong>Hook</strong><span>Body / low</span></button>
+                    </div>
+                    <p id="audio-audition-status" class="inline-status audio-audition__status" role="status" aria-live="polite">Select a cue to audition it.</p>
+                  </section>
+                </div>
+              </details>
 
               <p id="form-error" class="form-error" role="alert" aria-live="assertive" hidden></p>
 
@@ -286,7 +351,7 @@
 
             <div id="cue-overlay" class="cue-overlay" role="alert" aria-live="assertive" aria-atomic="true" aria-hidden="true">
               <strong id="cue-word">DEFEND</strong>
-              <span aria-hidden="true">INTERRUPT / SOLVE / RESET</span>
+              <span id="cue-context">INTERRUPT / SOLVE / RESET</span>
             </div>
 
             <div id="pause-overlay" class="state-overlay pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" aria-hidden="true">
@@ -419,7 +484,7 @@
       <form method="dialog">
         <p class="section-index">SESSION SETTINGS</p>
         <h2 id="reset-defaults-title">Reset to defaults?</h2>
-        <p id="reset-defaults-description">This restores 3 × 3:00 rounds, 1:00 rest, a 2.5–6 second cue window, and Visual + Audio cues.</p>
+        <p id="reset-defaults-description">This restores 3 × 3:00 rounds, Standard intensity, 1:00 rest, and Visual + Audio cues.</p>
         <div class="dialog-actions">
           <button id="cancel-reset-defaults" class="button button--secondary" type="submit" value="cancel">Keep settings</button>
           <button id="confirm-reset-defaults" class="button button--danger" type="submit" value="reset">Reset defaults</button>

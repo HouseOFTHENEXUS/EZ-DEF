@@ -1,6 +1,6 @@
-/* EZ-DIT v0.1 offline shell. Keep this list aligned with the static app files. */
+/* EZ-DIT v0.2 offline shell. Keep this list aligned with the static app files. */
 const CACHE_PREFIX = "ez-dit-static-";
-const CACHE_VERSION = "v0.1.2";
+const CACHE_VERSION = "v0.2.0";
 const STATIC_CACHE = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 const CORE_APP_SHELL_PATHS = [
@@ -8,6 +8,7 @@ const CORE_APP_SHELL_PATHS = [
   "./styles.css",
   "./app.js",
   "./timing-core.js",
+  "./threat-core.js",
 ];
 
 const OPTIONAL_APP_SHELL_PATHS = [

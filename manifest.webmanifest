@@ -2,7 +2,7 @@
   "id": "./",
   "name": "EZ-DIT — Electric Zay Defensive Interrupt Trainer",
   "short_name": "EZ-DIT",
-  "description": "Unpredictable defensive interruption timing for focused Turtle Mode shadowboxing sessions.",
+  "description": "Stateful incoming-threat cues for focused Turtle Mode shadowboxing and bag-work sessions.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
