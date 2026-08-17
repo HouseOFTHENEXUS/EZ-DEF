@@ -28,12 +28,16 @@ export function createChassisTracker({ minimumClearSamples = 12 } = {}) {
   let cleanRestacks = 0;
   let recoveryAttempts = 0;
   const disqualifiers = Object.fromEntries(HARD_ADVANCED_DISQUALIFIERS.map((key) => [key, 0]));
+  const reliableHardDisqualifierCoverage = Object.fromEntries(
+    HARD_ADVANCED_DISQUALIFIERS.map((key) => [key, false]),
+  );
 
   function record({
     resultingState = "UNCLEAR",
     clear = resultingState !== "UNCLEAR",
     restack = false,
     hardDisqualifiers = {},
+    hardDisqualifierCoverage = {},
   } = {}) {
     const state = String(resultingState).toUpperCase();
     if (!RESULTING_STATES.includes(state)) {
@@ -51,6 +55,9 @@ export function createChassisTracker({ minimumClearSamples = 12 } = {}) {
       if (state === "READY") cleanRestacks += 1;
     }
     for (const key of HARD_ADVANCED_DISQUALIFIERS) {
+      if (hardDisqualifierCoverage[key] === true) {
+        reliableHardDisqualifierCoverage[key] = true;
+      }
       if (hardDisqualifiers[key] === true) disqualifiers[key] += 1;
     }
     return snapshot();
@@ -62,7 +69,10 @@ export function createChassisTracker({ minimumClearSamples = 12 } = {}) {
     const compromisedRate = compromisedSamples / clearSamples;
     const recoveryRate = recoveryAttempts ? cleanRestacks / recoveryAttempts : 1;
     const hasHardDisqualifier = Object.values(disqualifiers).some((count) => count > 0);
-    if (!hasHardDisqualifier && readyRate >= 0.9 && compromisedRate <= 0.08 && recoveryRate >= 0.9) {
+    const hasCompleteHardDisqualifierCoverage = Object.values(reliableHardDisqualifierCoverage)
+      .every(Boolean);
+    if (hasCompleteHardDisqualifierCoverage && !hasHardDisqualifier
+      && readyRate >= 0.9 && compromisedRate <= 0.08 && recoveryRate >= 0.9) {
       return "ADVANCED";
     }
     if (readyRate >= 0.58 && compromisedRate <= 0.42) return "SOLID";
@@ -80,6 +90,12 @@ export function createChassisTracker({ minimumClearSamples = 12 } = {}) {
       cleanRestacks,
       recoveryAttempts,
       hardDisqualifiers: { ...disqualifiers },
+      advancedEligibility: {
+        sufficientEvidence: Object.values(reliableHardDisqualifierCoverage).every(Boolean),
+        missingSignals: HARD_ADVANCED_DISQUALIFIERS.filter(
+          (key) => !reliableHardDisqualifierCoverage[key],
+        ),
+      },
     });
   }
 

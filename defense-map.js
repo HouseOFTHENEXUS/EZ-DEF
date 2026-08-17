@@ -83,10 +83,9 @@ const BODY_SHIELD = deepFreeze({
   responseClass: "incomingSideElbowTuck",
   requires: { oppositeHandHome: true },
 });
-const PULL_AND_RECOVER = deepFreeze({
+const PULL = deepFreeze({
   type: "pull",
   responseClass: RESPONSE_CLASSES.PULL,
-  requires: { recovered: true },
 });
 
 /**
@@ -99,13 +98,13 @@ export const DEFENSE_MAP = deepFreeze({
   "1B": { options: [BODY_SHIELD] },
   "2H": { options: [OUTSIDE_SLIP] },
   "2B": { options: [BODY_SHIELD] },
-  "3H": { options: [PULL_AND_RECOVER] },
+  "3H": { options: [PULL] },
   "3B": { options: [BODY_SHIELD] },
-  "4H": { options: [PULL_AND_RECOVER] },
+  "4H": { options: [PULL] },
   "4B": { options: [BODY_SHIELD] },
-  "5H": { options: [PULL_AND_RECOVER] },
+  "5H": { options: [PULL] },
   "5B": { options: [BODY_SHIELD] },
-  "6H": { options: [PULL_AND_RECOVER] },
+  "6H": { options: [PULL] },
   "6B": { options: [BODY_SHIELD] },
 });
 
@@ -201,15 +200,14 @@ export function getDefenseOptions(code, { volStance } = {}) {
 
 /**
  * Evaluate one observable first response. UNCLEAR is always neutral and never
- * converted into a guessed defense. `recovered` and `oppositeHandHome` are
- * explicit chassis evidence supplied by perception, not inferred here.
+ * converted into a guessed defense. `oppositeHandHome` is explicit chassis
+ * evidence supplied by perception, not inferred here.
  */
 export function evaluateDefense({
   code,
   volStance,
   responseClass,
   oppositeHandHome = false,
-  recovered = false,
 } = {}) {
   const definition = getStrikeDefinition(code);
   const options = getDefenseOptions(definition.code, { volStance });
@@ -230,7 +228,6 @@ export function evaluateDefense({
   const matchedOption = options.find((option) => {
     if (option.responseClass !== responseClass) return false;
     if (option.requires?.oppositeHandHome && oppositeHandHome !== true) return false;
-    if (option.requires?.recovered && recovered !== true) return false;
     return true;
   }) ?? null;
 

@@ -27,6 +27,14 @@ export const THREAT_INTENTS = Object.freeze([
 export const VOL_MAX_HP = 20;
 export const PRODUCTION_FEINTS_ENABLED = false;
 
+const PRODUCTION_THREAT_INTENTS = Object.freeze([
+  "TEST",
+  "ESTABLISH",
+  "BREAK",
+  "PRESSURE",
+  "RESET",
+]);
+
 const MODE_SET = new Set(VOL_MODE_IDS);
 const STANCE_SET = new Set(VOL_STANCE_MODES);
 const INTENT_SET = new Set(THREAT_INTENTS);
@@ -64,7 +72,7 @@ export const VOL_MODE_CONFIGS = deepFreeze({
       BREAK: 0.08,
       PRESSURE: 0.07,
       RESET: 0.18,
-      LURE: 0.03,
+      LURE: 0,
     },
   },
   PRO: {
@@ -85,7 +93,7 @@ export const VOL_MODE_CONFIGS = deepFreeze({
       BREAK: 0.16,
       PRESSURE: 0.15,
       RESET: 0.14,
-      LURE: 0.07,
+      LURE: 0,
     },
   },
   CHAMPION: {
@@ -106,7 +114,7 @@ export const VOL_MODE_CONFIGS = deepFreeze({
       BREAK: 0.22,
       PRESSURE: 0.21,
       RESET: 0.12,
-      LURE: 0.09,
+      LURE: 0,
     },
   },
 });
@@ -313,12 +321,10 @@ export function createVolEngine({
       ), rng);
     }
     if (directive === "RETEST") {
-      return weightedChoice(["TEST", "LURE"], (intent) => (
-        intent === "TEST" ? 0.72 : 0.28
-      ), rng);
+      return "TEST";
     }
     return weightedChoice(
-      THREAT_INTENTS,
+      PRODUCTION_THREAT_INTENTS,
       (intent) => config.intentWeights[intent],
       rng,
     );

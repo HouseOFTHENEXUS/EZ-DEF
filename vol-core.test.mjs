@@ -44,14 +44,14 @@ test("VOL modes share 20 HP while decision depth and intent policy differ", () =
   }
 });
 
-test("generated threats use canonical strikes, valid intents, and no production feints", () => {
+test("large production samples across every difficulty contain no LURE or feints", () => {
   for (const mode of VOL_MODE_IDS) {
     const engine = createVolEngine({
       mode,
       stance: "ORTHODOX",
       rng: createSeededVolRng(0xabc0 + VOL_MODE_IDS.indexOf(mode)),
     });
-    for (let index = 0; index < 120; index += 1) {
+    for (let index = 0; index < 1_000; index += 1) {
       const threat = engine.nextThreat({
         round: Math.floor(index / 40) + 1,
         actualTimestampMs: index + 1,
@@ -65,6 +65,7 @@ test("generated threats use canonical strikes, valid intents, and no production 
       assert.equal(threat.handRole, canonical.handRole);
       assert.equal(threat.damage, canonical.damage);
       assert.ok(THREAT_INTENTS.includes(threat.intent));
+      assert.notEqual(threat.intent, "LURE");
       assert.equal(threat.isFeint, false);
       assert.equal(threat.opponentContext.maxHp, 20);
       assert.equal(threat.opponentContext.mode, mode);
@@ -263,7 +264,7 @@ test("only clear evidence can create an exploit then retest decision", () => {
   unclearEngine.closeThreatAsUnclear(baseline.id);
   const retest = clearEngine.nextThreat({ round: 1, actualTimestampMs: 5 });
   assert.equal(retest.opponentContext.tacticalDirective, "RETEST");
-  assert.ok(["TEST", "LURE"].includes(retest.intent));
+  assert.equal(retest.intent, "TEST");
 });
 
 test("clear miss or correct-defense evidence is remembered as anti-spam evidence", () => {

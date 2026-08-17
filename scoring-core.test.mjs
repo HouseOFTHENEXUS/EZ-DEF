@@ -91,27 +91,38 @@ test("one isolated correct strike earns +1 and never heals HP", () => {
   assert.equal(result.snapshot.hp, 20);
 });
 
-test("response correctness and resulting chassis state remain separate facts", () => {
-  const engine = createStartedEngine();
-  engine.openThreatWindow({
+test("compromised head pulls keep banked saves and permit a later attack", () => {
+  for (const code of ["3H", "4H", "5H", "6H"]) {
+    const engine = createStartedEngine({ sessionId: `compromised-${code}` });
+    const result = scoreThreat(engine, {
+      threatId: `compromised-after-${code}`,
+      code,
+      cueTimestampMs: 100,
+      response: {
+        responseClass: RESPONSE_CLASSES.PULL,
+        resultingState: "compromised",
+        chassisEvidence: { balanceRecoveredLate: true },
+      },
+    });
+    assert.equal(result.outcome, "correct");
+    assert.equal(result.scoreDelta, 1);
+    assert.equal(result.hpDelta, 0);
+    assert.equal(result.classificationEvent.resultingState, "compromised");
+  }
+
+  const engine = createStartedEngine({ sessionId: "compromised-5H-followup" });
+  scoreThreat(engine, {
     threatId: "compromised-after-defense",
-    code: "1H",
-    volStance: "orthodox",
+    code: "5H",
     cueTimestampMs: 100,
-    intent: "test",
+    response: { responseClass: RESPONSE_CLASSES.PULL, resultingState: "compromised" },
   });
-  const result = engine.recordResponse({
-    threatId: "compromised-after-defense",
-    responseTimestampMs: 200,
-    responseClass: RESPONSE_CLASSES.PARRY,
-    resultingState: "compromised",
-    chassisEvidence: { balanceRecoveredLate: true },
+  const next = scoreThreat(engine, {
+    threatId: "later-legal-attack",
+    code: "1H",
+    cueTimestampMs: 300,
   });
-  assert.equal(result.outcome, "correct");
-  assert.equal(result.scoreDelta, 1);
-  assert.equal(result.hpDelta, 0);
-  assert.equal(result.classificationEvent.resultingState, "compromised");
-  assert.deepEqual(result.classificationEvent.chassisEvidence, { balanceRecoveredLate: true });
+  assert.equal(next.outcome, "correct");
 });
 
 test("an unbroken four-strike Combo ID scores +1, +2, +4, +8", () => {

@@ -171,19 +171,19 @@ test("every body defense resolves to incoming-side tuck and requires opposite ha
   }
 });
 
-test("hook and uppercut head defenses require pull plus organized recovery", () => {
+test("hook and uppercut head defenses score a clear pull before resulting structure", () => {
   for (const code of ["3H", "4H", "5H", "6H"]) {
     assert.equal(evaluateDefense({
       code,
       volStance: "orthodox",
       responseClass: RESPONSE_CLASSES.PULL,
-      recovered: true,
     }).outcome, "correct");
     assert.equal(evaluateDefense({
       code,
       volStance: "orthodox",
       responseClass: RESPONSE_CLASSES.PULL,
-    }).outcome, "wrong");
+      recovered: false,
+    }).outcome, "correct");
     assert.equal(evaluateDefense({
       code,
       volStance: "orthodox",

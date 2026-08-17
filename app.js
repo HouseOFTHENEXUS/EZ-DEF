@@ -1242,7 +1242,6 @@ function fireChallengeThreat(now) {
   runtime.activeThreat = {
     threat,
     deadlineAt: now + runtime.settings.responseWindow * 1000,
-    pendingPull: null,
     neutralFrames: 0,
   };
   audio.cue(threat.code);
@@ -1257,6 +1256,7 @@ function recordChassisObservation(observation, { restack = false } = {}) {
     clear: observation?.clear === true,
     restack,
     hardDisqualifiers: observation?.hardDisqualifiers || {},
+    hardDisqualifierCoverage: observation?.hardDisqualifierCoverage || {},
   });
 }
 
@@ -1302,25 +1302,9 @@ function resolveChallengeThreat(observation, now, { recovered = false } = {}) {
 function processChallengeFrame(signals, now) {
   if (runtime.state !== STATES.CHALLENGE) return;
   if (runtime.activeThreat) {
-    if (runtime.activeThreat.pendingPull) {
-      const recovery = classifyObservableResponse(signals, { phase: "recovery" });
-      if (recovery.clear && [RESPONSE_CLASSES.RESTACK, RESPONSE_CLASSES.READY].includes(recovery.responseClass)) {
-        resolveChallengeThreat({
-          ...runtime.activeThreat.pendingPull,
-          structure: recovery.structure,
-          clear: true,
-        }, now, { recovered: true });
-      } else if (recovery.clear && recovery.responseClass === RESPONSE_CLASSES.COMPROMISED) {
-        resolveChallengeThreat(runtime.activeThreat.pendingPull, now, { recovered: false });
-      }
-      return;
-    }
     const response = classifyObservableResponse(signals);
     if (response.clear && COMMITMENT_CLASSES.has(response.responseClass)) {
-      if (response.responseClass === RESPONSE_CLASSES.PULL) {
-        runtime.activeThreat.pendingPull = response;
-        showResponseFeedback("RECOVER", "RE-STACK TO COMPLETE THE PULL");
-      } else resolveChallengeThreat(response, now);
+      resolveChallengeThreat(response, now);
       return;
     }
     const neutral = classifyObservableResponse(signals, { phase: "neutral" });
@@ -1353,10 +1337,6 @@ function processChallengeFrame(signals, now) {
 
 function expireChallengeThreat(now) {
   if (!runtime.activeThreat) return;
-  if (runtime.activeThreat.pendingPull) {
-    resolveChallengeThreat(runtime.activeThreat.pendingPull, now, { recovered: false });
-    return;
-  }
   if (runtime.activeThreat.neutralFrames >= 3) {
     resolveChallengeThreat({
       responseClass: RESPONSE_CLASSES.READY,
@@ -2018,12 +1998,7 @@ function fixtureObservation(responseClass, { clear = true, recovered = false } =
 
 function handleSyntheticChallenge(responseClass, now) {
   if (runtime.activeThreat) {
-    if (runtime.activeThreat.pendingPull && responseClass === RESPONSE_CLASSES.READY) {
-      resolveChallengeThreat({ ...runtime.activeThreat.pendingPull, ...fixtureObservation(RESPONSE_CLASSES.PULL, { recovered: true }) }, now, { recovered: true });
-    } else if (responseClass === RESPONSE_CLASSES.PULL) {
-      runtime.activeThreat.pendingPull = fixtureObservation(responseClass);
-      showResponseFeedback("RECOVER", "CLICK READY TO RE-STACK");
-    } else if (responseClass === RESPONSE_CLASSES.UNCLEAR) {
+    if (responseClass === RESPONSE_CLASSES.UNCLEAR) {
       resolveChallengeThreat(fixtureObservation(responseClass, { clear: false }), now);
     } else resolveChallengeThreat(fixtureObservation(responseClass), now);
     return;
