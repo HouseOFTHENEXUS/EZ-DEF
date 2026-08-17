@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">EZ-DIT</title>
+  <desc id="desc">A compact electric defensive shield mark</desc>
+  <rect width="512" height="512" rx="104" fill="#090d12"/>
+  <path d="M256 59 413 117v115c0 106-61 181-157 221-96-40-157-115-157-221V117Z" fill="#101923" stroke="#38f2bd" stroke-width="19" stroke-linejoin="round"/>
+  <path d="M163 163h96M163 163v187M163 256h77M163 350h96M296 163h77l-83 187h91" fill="none" stroke="#f3f7f5" stroke-width="29" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="m267 112-35 112h40l-32 93" fill="none" stroke="#38f2bd" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

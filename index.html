@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#090d12">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="EZ-DIT is an on-device, non-contact defensive perception trainer powered by the invisible audio opponent VOL.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>EZ-DIT — Train with VOL</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="icons/ez-dit-192.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div id="app-shell" class="app-shell">
+      <header id="app-header" class="site-header">
+        <button class="brand" id="brand-home" type="button" data-view-target="setup-view" aria-label="EZ-DIT setup">
+          <span class="brand-mark" aria-hidden="true"><span>EZ</span></span>
+          <span class="brand-copy">
+            <strong>EZ-DIT</strong>
+            <small>DEFENSIVE INTERRUPT TRAINER</small>
+          </span>
+        </button>
+
+        <nav id="app-nav" class="app-nav" aria-label="Primary navigation">
+          <button class="nav-button is-current" type="button" data-view-target="setup-view" aria-current="page">Train</button>
+          <button class="nav-button" type="button" data-view-target="history-view">History</button>
+          <button class="nav-button" type="button" data-view-target="philosophy-view">Philosophy</button>
+        </nav>
+      </header>
+
+      <main id="main-content" tabindex="-1">
+        <section id="setup-view" class="view setup-view" data-view="setup" aria-labelledby="setup-title">
+          <div class="view-frame setup-layout">
+            <header class="setup-intro">
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> VOL / ON-DEVICE PERCEPTION</p>
+              <p class="product-expansion">Electric Zay Defensive Interrupt Trainer</p>
+              <h1 id="setup-title">Build the blade.<br><span>Then sharpen it.</span></h1>
+              <p class="lead">VOL is an invisible audio opponent. Read one of twelve punch sounds, respond without contact, and let the on-device camera classify only what it can observe.</p>
+
+              <div class="training-loop" role="group" aria-label="Training loop">
+                <span>VOL threat</span>
+                <span aria-hidden="true">→</span>
+                <strong>Read / respond</strong>
+                <span aria-hidden="true">→</span>
+                <span>Observable class</span>
+                <span aria-hidden="true">→</span>
+                <span>VOL decides</span>
+              </div>
+
+              <blockquote>
+                <p>Read, then react. Don’t guess VOL.</p>
+              </blockquote>
+            </header>
+
+            <form id="session-form" class="session-form" novalidate>
+              <div class="form-heading">
+                <div>
+                  <p class="section-index">01 / TRAINING SETUP</p>
+                  <h2>Choose how VOL meets you</h2>
+                </div>
+                <button id="reset-defaults" class="text-button" type="button">Reset defaults</button>
+              </div>
+
+              <div class="primary-settings-grid vol-primary-settings">
+                <fieldset class="setting-card intensity-card mode-card setting-card--wide" aria-describedby="mode-help">
+                  <legend>Mode</legend>
+                  <div class="intensity-options mode-options">
+                    <label>
+                      <input id="mode-rope" type="radio" name="mode" value="rope">
+                      <span class="intensity-option">
+                        <strong>Rope</strong>
+                        <small>Build the blade · two teaching rounds</small>
+                      </span>
+                    </label>
+                    <label>
+                      <input id="mode-amateur" type="radio" name="mode" value="amateur" checked>
+                      <span class="intensity-option">
+                        <strong>Amateur</strong>
+                        <small>Mostly singles · readable decisions</small>
+                      </span>
+                    </label>
+                    <label>
+                      <input id="mode-pro" type="radio" name="mode" value="pro">
+                      <span class="intensity-option">
+                        <strong>Pro</strong>
+                        <small>Live 1–2 branches · more variation</small>
+                      </span>
+                    </label>
+                    <label>
+                      <input id="mode-champion" type="radio" name="mode" value="champion">
+                      <span class="intensity-option">
+                        <strong>Champion</strong>
+                        <small>Deepest evidence-led decisions</small>
+                      </span>
+                    </label>
+                  </div>
+                  <small id="mode-help">Difficulty changes decision depth and memory use. Every challenge starts at 20 HP.</small>
+                </fieldset>
+
+                <div class="setting-card setting-card--compact primary-setting challenge-setting" data-challenge-only>
+                  <label for="rounds-input">Challenge rounds</label>
+                  <div class="number-control">
+                    <input id="rounds-input" name="rounds" type="number" inputmode="numeric" min="1" max="12" step="1" value="3" required aria-describedby="rounds-help">
+                    <span class="unit">ROUNDS</span>
+                  </div>
+                  <small id="rounds-help">Rope always uses its two curriculum rounds.</small>
+                </div>
+
+                <fieldset class="setting-card stance-card">
+                  <legend>VOL stance</legend>
+                  <div class="segmented-control">
+                    <label><input type="radio" name="volStance" value="orthodox" checked><span>Orthodox</span></label>
+                    <label><input type="radio" name="volStance" value="southpaw"><span>Southpaw</span></label>
+                    <label><input type="radio" name="volStance" value="mix"><span>Mix</span></label>
+                  </div>
+                  <small>VOL’s current stance stays visible before every threat.</small>
+                </fieldset>
+              </div>
+
+              <section id="camera-setup" class="camera-setup" aria-labelledby="camera-setup-title">
+                <div class="camera-setup__heading">
+                  <div>
+                    <p class="section-index">02 / VOL’S EYES</p>
+                    <h3 id="camera-setup-title">Full-body framing gate</h3>
+                  </div>
+                  <span id="camera-light" class="camera-light" data-status="off"><span aria-hidden="true"></span> CAMERA OFF</span>
+                </div>
+                <div class="camera-setup__grid">
+                  <div class="camera-preview-shell">
+                    <video id="camera-preview" aria-label="Local camera preview" autoplay muted playsinline></video>
+                    <div id="camera-preview-placeholder" class="camera-preview-placeholder">
+                      <strong>VOL’S EYES</strong>
+                      <span>Video stays on this device</span>
+                    </div>
+                    <canvas id="pose-overlay" aria-hidden="true"></canvas>
+                  </div>
+                  <div class="camera-controls">
+                    <fieldset>
+                      <legend>Camera</legend>
+                      <div class="segmented-control">
+                        <label><input type="radio" name="cameraFacing" value="user" checked><span>Front</span></label>
+                        <label><input type="radio" name="cameraFacing" value="environment"><span>Rear</span></label>
+                      </div>
+                    </fieldset>
+                    <button id="camera-toggle" class="button button--secondary" type="button">Turn camera on</button>
+                    <p id="camera-gate-status" class="camera-gate-status" role="status" aria-live="polite">Camera must be on and stable before Start unlocks.</p>
+                    <ul class="camera-checks" aria-label="Framing requirements">
+                      <li data-camera-check="body">Full body</li>
+                      <li data-camera-check="hands">Hands + elbows</li>
+                      <li data-camera-check="feet">Feet</li>
+                      <li data-camera-check="light">Lighting</li>
+                      <li data-camera-check="stable">Stable tracking</li>
+                    </ul>
+                  </div>
+                </div>
+                <p class="privacy-callout"><strong>On-device only.</strong> No upload, account, recording, or cloud analysis. Low-confidence movement remains UNCLEAR.</p>
+              </section>
+
+              <details id="advanced-settings" class="advanced-settings">
+                <summary>
+                  <span>Advanced / developer settings</span>
+                  <small>Durations, attack lulls, vision fixture, and 12-sound lab</small>
+                </summary>
+                <div class="advanced-settings__body">
+                  <div class="settings-grid">
+                    <div class="setting-card setting-card--compact">
+                      <label for="round-duration">Round duration</label>
+                      <div class="select-control">
+                        <select id="round-duration" name="roundDuration" required>
+                          <option value="60">1:00</option>
+                          <option value="120">2:00</option>
+                          <option value="180" selected>3:00</option>
+                          <option value="custom">Custom</option>
+                        </select>
+                      </div>
+                      <div id="round-duration-custom-field" class="custom-duration" hidden>
+                        <label for="round-duration-custom">Custom seconds</label>
+                        <input id="round-duration-custom" name="roundDurationCustom" type="number" inputmode="numeric" min="15" max="3600" step="5" value="180">
+                      </div>
+                    </div>
+
+                    <div class="setting-card setting-card--compact">
+                      <label for="rest-duration">Rest duration</label>
+                      <div class="select-control">
+                        <select id="rest-duration" name="restDuration" required>
+                          <option value="30">0:30</option>
+                          <option value="60" selected>1:00</option>
+                          <option value="90">1:30</option>
+                          <option value="custom">Custom</option>
+                        </select>
+                      </div>
+                      <div id="rest-duration-custom-field" class="custom-duration" hidden>
+                        <label for="rest-duration-custom">Custom seconds</label>
+                        <input id="rest-duration-custom" name="restDurationCustom" type="number" inputmode="numeric" min="0" max="1800" step="5" value="60">
+                      </div>
+                    </div>
+
+                    <fieldset class="setting-card setting-card--wide interval-card" aria-describedby="interval-help interval-error">
+                      <legend>Between-attack lull window</legend>
+                      <div class="paired-inputs">
+                        <label>
+                          <span>Minimum</span>
+                          <span class="input-with-unit">
+                            <input id="min-interval" name="minInterval" type="number" inputmode="decimal" min="0.5" max="30" step="0.1" value="2.5" required>
+                            <span>SEC</span>
+                          </span>
+                        </label>
+                        <span class="range-divider" aria-hidden="true">TO</span>
+                        <label>
+                          <span>Maximum</span>
+                          <span class="input-with-unit">
+                            <input id="max-interval" name="maxInterval" type="number" inputmode="decimal" min="0.6" max="60" step="0.1" value="6" required>
+                            <span>SEC</span>
+                          </span>
+                        </label>
+                      </div>
+                      <small id="interval-help">Timing-core samples attack starts inside this window. Follow-ups occur only after the prior scoring window closes.</small>
+                      <small id="interval-error" class="field-error" role="alert" hidden>Maximum interval must be greater than minimum.</small>
+                    </fieldset>
+
+                    <div class="setting-card setting-card--compact">
+                      <label for="response-window">Threat response window</label>
+                      <div class="input-with-unit">
+                        <input id="response-window" name="responseWindow" type="number" inputmode="decimal" min="0.7" max="3" step="0.05" value="1.4" required>
+                        <span>SEC</span>
+                      </div>
+                      <small>One threat owns one non-overlapping observation window.</small>
+                    </div>
+
+                    <fieldset class="setting-card setting-card--wide developer-fixtures">
+                      <legend>Developer fixtures</legend>
+                      <label class="check-option">
+                        <input id="dev-synthetic-camera" name="syntheticCamera" type="checkbox">
+                        <span><strong>Synthetic vision fixture</strong><small>Deterministic browser testing only. Does not claim camera recognition.</small></span>
+                      </label>
+                      <label class="check-option">
+                        <input id="dev-visual-labels" name="visualLabels" type="checkbox">
+                        <span><strong>Reveal strike labels</strong><small>Debug/accessibility aid; normal Rope release and challenges stay sound-first.</small></span>
+                      </label>
+                    </fieldset>
+
+                    <div class="setting-card setting-card--wide volume-card">
+                      <div class="label-row">
+                        <label for="volume">Cue volume</label>
+                        <output id="volume-output" for="volume">70%</output>
+                      </div>
+                      <input id="volume" class="range-input" name="volume" type="range" min="0" max="1" step="0.05" value="0.7">
+                      <div class="range-labels" aria-hidden="true"><span>Quiet</span><span>Full</span></div>
+                    </div>
+                  </div>
+
+                  <section class="audio-audition" aria-labelledby="audio-audition-title" aria-describedby="audio-audition-note">
+                    <div class="audio-audition__heading">
+                      <div>
+                        <p class="section-index">TWELVE-CODE SOUND LAB</p>
+                        <h3 id="audio-audition-title">Audition VOL’s alphabet</h3>
+                      </div>
+                      <span class="developer-badge">DEV</span>
+                    </div>
+                    <p id="audio-audition-note">Start low and raise volume gradually, especially with headphones. Number comes from sound shape. H/B changes only the shared high/low pitch register. Cues are centered—no stereo hand tell.</p>
+                    <div class="audition-grid audition-grid--twelve" role="group" aria-label="VOL cue samples">
+                      <button class="audition-button" type="button" data-audition-code="1H"><strong>1H · Jab</strong><span>Head / high</span></button>
+                      <button class="audition-button" type="button" data-audition-code="1B"><strong>1B · Jab</strong><span>Body / low</span></button>
+                      <button class="audition-button" type="button" data-audition-code="2H"><strong>2H · Cross</strong><span>Head / high</span></button>
+                      <button class="audition-button" type="button" data-audition-code="2B"><strong>2B · Cross</strong><span>Body / low</span></button>
+                      <button class="audition-button" type="button" data-audition-code="3H"><strong>3H · Lead hook</strong><span>Head / high</span></button>
+                      <button class="audition-button" type="button" data-audition-code="3B"><strong>3B · Lead hook</strong><span>Body / low</span></button>
+                      <button class="audition-button" type="button" data-audition-code="4H"><strong>4H · Rear hook</strong><span>Head / high</span></button>
+                      <button class="audition-button" type="button" data-audition-code="4B"><strong>4B · Rear hook</strong><span>Body / low</span></button>
+                      <button class="audition-button" type="button" data-audition-code="5H"><strong>5H · Lead uppercut</strong><span>Head / high</span></button>
+                      <button class="audition-button" type="button" data-audition-code="5B"><strong>5B · Lead uppercut</strong><span>Body / low</span></button>
+                      <button class="audition-button" type="button" data-audition-code="6H"><strong>6H · Rear uppercut</strong><span>Head / high</span></button>
+                      <button class="audition-button" type="button" data-audition-code="6B"><strong>6B · Rear uppercut</strong><span>Body / low</span></button>
+                    </div>
+                    <p id="audio-audition-status" class="inline-status audio-audition__status" role="status" aria-live="polite">Select a cue to audition it.</p>
+                  </section>
+                </div>
+              </details>
+
+              <p id="form-error" class="form-error" role="alert" aria-live="assertive" hidden></p>
+
+              <div class="start-actions">
+                <button id="enter-fullscreen" class="button button--secondary" type="button" aria-pressed="false">
+                  <span class="button-icon fullscreen-icon" aria-hidden="true"></span>
+                  Enter fullscreen
+                </button>
+                <button id="start-session" class="button button--primary" type="submit" disabled aria-describedby="camera-gate-status">
+                  <span>Camera green light required</span>
+                  <span class="button-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+              <p id="fullscreen-status" class="inline-status" role="status" aria-live="polite"></p>
+              <p class="start-note"><span aria-hidden="true">●</span> Settings, reports, tactical memory, and camera processing stay on this device. VOL’s fight memory resets every challenge.</p>
+            </form>
+          </div>
+
+          <aside class="safety-notice" aria-label="Safety notice">
+            <strong>Train clear.</strong>
+            <span>Use clear training space and controlled, non-contact movement. Camera output is coarse observable classification—not proof of intent or perfect technique.</span>
+          </aside>
+        </section>
+
+        <section id="history-view" class="view interior-view" data-view="history" aria-labelledby="history-title" hidden>
+          <div class="view-frame narrow-frame">
+            <header class="interior-header">
+              <div>
+                <p class="section-index">LOCAL RECORD / THIS DEVICE</p>
+                <h1 id="history-title">Session history</h1>
+                <p>On-device VOL reports plus backward-compatible v0.1/v0.2 timing records. Most recent sessions appear first.</p>
+              </div>
+              <button id="clear-history" class="button button--danger-ghost" type="button">Clear history</button>
+            </header>
+
+            <ol id="history-list" class="history-list" aria-live="polite">
+              <li id="history-empty" class="empty-state">
+                <span class="empty-state-mark" aria-hidden="true">00</span>
+                <div>
+                  <h2>No sessions yet</h2>
+                  <p>Complete Rope or a VOL challenge and its observable report will appear here.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section id="philosophy-view" class="view interior-view philosophy-view" data-view="philosophy" aria-labelledby="philosophy-title" hidden>
+          <div class="view-frame philosophy-frame">
+            <header>
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> BUILD / SHARPEN</p>
+              <h1 id="philosophy-title">Train with VOL</h1>
+              <p class="philosophy-lead">Rope builds the twelve-sound language. Amateur, Pro, and Champion sharpen decisions against a session-aware audio opponent.</p>
+            </header>
+
+            <div class="philosophy-grid">
+              <div class="philosophy-copy">
+                <p>VOL expresses non-contact threats through a permanent audio alphabet: sound shape says which punch; pitch says head or body.</p>
+                <p>The camera reports conservative movement classes. When it cannot see enough, UNCLEAR is neutral. It never claims to know intent, cognition, or perfect technique.</p>
+              </div>
+
+              <div class="principle-panel">
+                <p class="section-index">VOL LOOP</p>
+                <ol class="principle-sequence" aria-label="Threat, Read, Respond, Classify, Score, Decide">
+                  <li>Threat</li>
+                  <li>Read</li>
+                  <li>Respond</li>
+                  <li>Classify</li>
+                  <li>Score</li>
+                  <li>Decide</li>
+                </ol>
+              </div>
+            </div>
+
+            <blockquote class="philosophy-quote">
+              <p>Never stop looking like a boxer. Defend, own the recovery, and keep reading.</p>
+            </blockquote>
+
+            <p class="scope-note">EZ-DIT is a non-contact perception trainer. It does not replace qualified coaching or make medical, safety, or technique claims.</p>
+          </div>
+        </section>
+
+        <section id="training-view" class="view training-view" data-view="training" data-training-state="countdown" data-session-kind="challenge" aria-label="VOL training" hidden>
+          <div id="training-stage" class="training-stage">
+            <header class="training-statusbar">
+              <p id="round-label">ROUND 1 <span>/ 3</span></p>
+              <p id="mode-label"><span aria-hidden="true"></span> VOL · AMATEUR</p>
+              <p id="vol-stance-live" class="vol-stance-live">VOL: ORTHODOX</p>
+              <p id="audio-status" class="audio-status" role="status" hidden></p>
+              <p id="tracking-status" class="tracking-status"><span aria-hidden="true"></span> TRACKING</p>
+            </header>
+
+            <aside id="hp-panel" class="hp-panel" aria-label="Health points">
+              <span>HP</span>
+              <div class="hp-track" aria-hidden="true"><i id="hp-fill"></i></div>
+              <strong id="hp-value">20</strong>
+            </aside>
+
+            <div class="timer-cluster" aria-live="off">
+              <p id="phase-label">GET READY</p>
+              <time id="main-timer" datetime="PT3M">03:00</time>
+              <div id="rest-context" class="rest-context">
+                <p id="next-round-label">NEXT: ROUND 2</p>
+                <p id="rest-ready" hidden>GET READY</p>
+              </div>
+            </div>
+
+            <section id="rope-panel" class="rope-panel" aria-labelledby="rope-phase-label" hidden>
+              <p id="rope-progress" class="section-index">ROUND 1 · COACH</p>
+              <h2 id="rope-phase-label">BUILD THE BLADE</h2>
+              <strong id="rope-code">1H</strong>
+              <p id="rope-defense">OUTSIDE SLIP</p>
+              <p id="rope-feedback" role="status" aria-live="assertive">SET · LISTEN</p>
+            </section>
+
+            <section id="round-report" class="round-report" aria-labelledby="round-report-title" hidden>
+              <p class="section-index">ROUND REPORT</p>
+              <h2 id="round-report-title">Round complete</h2>
+              <dl>
+                <div><dt>Round score</dt><dd id="round-report-score">0</dd></div>
+                <div><dt>Successful defenses</dt><dd id="round-report-success">0</dd></div>
+                <div><dt>Wrong reads</dt><dd id="round-report-wrong">0</dd></div>
+                <div><dt>HP remaining</dt><dd id="round-report-hp">20</dd></div>
+                <div><dt>Chassis</dt><dd id="round-report-chassis">UNCLEAR</dd></div>
+                <div><dt>Running score</dt><dd id="round-report-total">0</dd></div>
+              </dl>
+              <button id="round-report-continue" class="button button--primary" type="button" hidden>Continue</button>
+            </section>
+
+            <div id="training-controls" class="training-controls" aria-label="Training controls">
+              <button id="pause-button" class="training-button" type="button">
+                <span class="pause-icon" aria-hidden="true"></span>
+                Pause
+              </button>
+              <button id="end-button" class="training-button training-button--end" type="button">
+                <span class="stop-icon" aria-hidden="true"></span>
+                End session
+              </button>
+            </div>
+
+            <div id="countdown-overlay" class="state-overlay countdown-overlay" aria-hidden="true">
+              <p>GET READY</p>
+              <strong id="countdown-value">3</strong>
+            </div>
+
+            <div id="cue-overlay" class="cue-overlay" role="alert" aria-live="assertive" aria-atomic="true" aria-hidden="true">
+              <strong id="cue-word">DEFEND</strong>
+              <span id="cue-context">READ · RESPOND · RECOVER</span>
+            </div>
+
+            <div id="response-feedback" class="response-feedback" role="status" aria-live="polite" aria-hidden="true">
+              <strong id="response-result">CLEAR</strong>
+              <span id="response-detail"></span>
+            </div>
+
+            <div id="coach-pause-overlay" class="state-overlay coach-pause-overlay" role="dialog" aria-modal="true" aria-labelledby="coach-pause-title" aria-hidden="true">
+              <div class="pause-panel">
+                <p class="section-index">TECHNICAL COACH PAUSE</p>
+                <h2 id="coach-pause-title">Tracking lost</h2>
+                <p id="coach-pause-reason">FEET NOT VISIBLE</p>
+                <p id="coach-pause-progress">Timer, HP, score, and VOL are frozen. Hold a stable full-body frame.</p>
+                <button id="coach-end-button" class="button button--quiet" type="button">End session</button>
+              </div>
+            </div>
+
+            <div id="pause-overlay" class="state-overlay pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" aria-hidden="true">
+              <div class="pause-panel">
+                <p class="section-index">SESSION FROZEN</p>
+                <h2 id="pause-title">Paused</h2>
+                <p id="pause-position">Round 1 · 02:17 remaining</p>
+                <button id="resume-button" class="button button--primary" type="button">Resume with countdown</button>
+                <button id="pause-end-button" class="button button--quiet" type="button">End session</button>
+              </div>
+            </div>
+
+            <aside id="developer-observation-panel" class="developer-observation-panel" aria-label="Synthetic vision fixture" hidden>
+              <p>DEV · SYNTHETIC OBSERVATION</p>
+              <div>
+                <button type="button" data-dev-observation="parry">Parry</button>
+                <button type="button" data-dev-observation="slip_left">Slip L</button>
+                <button type="button" data-dev-observation="slip_right">Slip R</button>
+                <button type="button" data-dev-observation="pull">Pull</button>
+                <button type="button" data-dev-observation="tuck_left">Tuck L</button>
+                <button type="button" data-dev-observation="tuck_right">Tuck R</button>
+                <button type="button" data-dev-observation="ready">Ready</button>
+                <button type="button" data-dev-observation="compromised">Compromised</button>
+                <button type="button" data-dev-observation="unclear">Unclear</button>
+                <button type="button" data-dev-observation="tracking_lost">Lose tracking</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="summary-view" class="view summary-view" data-view="summary" aria-labelledby="summary-title" hidden>
+          <div class="view-frame summary-frame">
+            <header class="summary-header">
+              <div class="complete-mark" aria-hidden="true"><span>✓</span></div>
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> VOL REPORT / ON-DEVICE</p>
+              <h1 id="summary-title">Session complete</h1>
+              <p id="summary-subtitle">Observable session evidence. No claim of intent or perfect technique.</p>
+            </header>
+
+            <dl id="summary-stats" class="summary-stats">
+              <div class="stat stat--primary">
+                <dt>Result</dt>
+                <dd id="stat-result" data-stat="result">PASS</dd>
+              </div>
+              <div class="stat stat--primary">
+                <dt>Final score</dt>
+                <dd id="stat-final-score" data-stat="score">0</dd>
+              </div>
+              <div class="stat stat--primary">
+                <dt>HP remaining</dt>
+                <dd id="stat-hp" data-stat="hp">20</dd>
+              </div>
+              <div class="stat">
+                <dt>Successful defenses</dt>
+                <dd id="stat-successes" data-stat="successes">0</dd>
+              </div>
+              <div class="stat">
+                <dt>Wrong reads</dt>
+                <dd id="stat-wrong" data-stat="wrong">0</dd>
+              </div>
+              <div class="stat">
+                <dt>Anticipation errors</dt>
+                <dd id="stat-anticipation" data-stat="anticipation">0</dd>
+              </div>
+              <div class="stat">
+                <dt>Camera UNCLEAR</dt>
+                <dd id="stat-unclear" data-stat="unclear">0</dd>
+              </div>
+              <div class="stat">
+                <dt>Coach Pauses</dt>
+                <dd id="stat-coach-pauses" data-stat="coachPauses">0</dd>
+              </div>
+              <div class="stat">
+                <dt>Rounds</dt>
+                <dd id="stat-rounds" data-stat="rounds">—</dd>
+              </div>
+              <div class="stat">
+                <dt>Chassis</dt>
+                <dd id="stat-chassis" data-stat="chassis">UNCLEAR</dd>
+              </div>
+              <div class="stat">
+                <dt>VOL difficulty</dt>
+                <dd id="stat-difficulty" data-stat="difficulty">AMATEUR</dd>
+              </div>
+              <div class="stat">
+                <dt>VOL stance</dt>
+                <dd id="stat-stance" data-stat="stance">ORTHODOX</dd>
+              </div>
+            </dl>
+
+            <section id="report-details" class="report-details" aria-labelledby="report-details-title">
+              <div>
+                <p class="section-index">OBSERVABLE BREAKDOWN</p>
+                <h2 id="report-details-title">What the camera could classify</h2>
+              </div>
+              <dl>
+                <div><dt>Misses by code / family</dt><dd id="report-misses">None</dd></div>
+                <div><dt>Response summary</dt><dd id="report-responses">No clear responses recorded.</dd></div>
+                <div><dt>Rope reinforcement</dt><dd id="report-rope">Not a Rope session.</dd></div>
+              </dl>
+            </section>
+
+            <form id="rating-form" class="rating-form">
+              <div class="rating-heading">
+                <div>
+                  <p class="section-index">OPTIONAL / SUBJECTIVE</p>
+                  <h2>Quick self-rating</h2>
+                </div>
+                <p>Stored locally. No automatic conclusions.</p>
+              </div>
+
+              <fieldset>
+                <legend>How organized did your defense feel today?</legend>
+                <div class="number-rating" aria-label="Rate defensive organization from 1 to 5">
+                  <label><input type="radio" name="organizationRating" value="1"><span>1</span></label>
+                  <label><input type="radio" name="organizationRating" value="2"><span>2</span></label>
+                  <label><input type="radio" name="organizationRating" value="3"><span>3</span></label>
+                  <label><input type="radio" name="organizationRating" value="4"><span>4</span></label>
+                  <label><input type="radio" name="organizationRating" value="5"><span>5</span></label>
+                </div>
+                <div class="rating-scale-labels" aria-hidden="true"><span>Disorganized</span><span>Very organized</span></div>
+              </fieldset>
+
+              <fieldset>
+                <legend>How often did the cue catch you unable to immediately defend?</legend>
+                <div class="segmented-control segmented-control--rating">
+                  <label><input type="radio" name="caughtFrequency" value="rarely"><span>Rarely</span></label>
+                  <label><input type="radio" name="caughtFrequency" value="sometimes"><span>Sometimes</span></label>
+                  <label><input type="radio" name="caughtFrequency" value="often"><span>Often</span></label>
+                </div>
+              </fieldset>
+
+              <div class="rating-actions">
+                <button id="save-rating" class="button button--secondary" type="submit">Save self-rating</button>
+                <span id="rating-status" class="inline-status" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+
+            <div class="summary-actions">
+              <button id="run-again" class="button button--primary" type="button">Run again <span aria-hidden="true">→</span></button>
+              <button id="change-settings" class="button button--secondary" type="button">Change settings</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>EZ-DIT / ELECTRIC ZAY DEFENSIVE INTERRUPT TRAINER</span>
+        <span>VOL · NON-CONTACT · ON-DEVICE</span>
+      </footer>
+    </div>
+
+    <dialog id="end-modal" class="confirmation-dialog" aria-labelledby="end-modal-title" aria-describedby="end-modal-description">
+      <form method="dialog">
+        <p class="section-index">CONFIRM ACTION</p>
+        <h2 id="end-modal-title">End this session?</h2>
+        <p id="end-modal-description">Ending a challenge before its scheduled rounds records a FAIL. Rope ends without a fight result.</p>
+        <div class="dialog-actions">
+          <button id="continue-training" class="button button--primary" type="submit" value="continue">Continue training</button>
+          <button id="confirm-end-session" class="button button--danger" type="submit" value="end">End session</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="clear-history-modal" class="confirmation-dialog" aria-labelledby="clear-history-title" aria-describedby="clear-history-description">
+      <form method="dialog">
+        <p class="section-index">LOCAL DATA</p>
+        <h2 id="clear-history-title">Clear all history?</h2>
+        <p id="clear-history-description">This permanently removes every locally stored session and self-rating from this browser.</p>
+        <div class="dialog-actions">
+          <button id="cancel-clear-history" class="button button--secondary" type="submit" value="cancel">Keep history</button>
+          <button id="confirm-clear-history" class="button button--danger" type="submit" value="clear">Clear history</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="reset-defaults-modal" class="confirmation-dialog" aria-labelledby="reset-defaults-title" aria-describedby="reset-defaults-description">
+      <form method="dialog">
+        <p class="section-index">SESSION SETTINGS</p>
+        <h2 id="reset-defaults-title">Reset to defaults?</h2>
+        <p id="reset-defaults-description">This restores Amateur, 3 × 3:00 rounds, Orthodox VOL, 1:00 rest, and the default attack-lull window.</p>
+        <div class="dialog-actions">
+          <button id="cancel-reset-defaults" class="button button--secondary" type="submit" value="cancel">Keep settings</button>
+          <button id="confirm-reset-defaults" class="button button--danger" type="submit" value="reset">Reset defaults</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="live-region" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
