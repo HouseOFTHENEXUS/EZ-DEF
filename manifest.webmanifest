@@ -1,0 +1,53 @@
+{
+  "id": "./",
+  "name": "EZ-DIT — Electric Zay Defensive Interrupt Trainer",
+  "short_name": "EZ-DIT",
+  "description": "Unpredictable defensive interruption timing for focused Turtle Mode shadowboxing sessions.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "lang": "en-US",
+  "dir": "ltr",
+  "categories": ["sports", "fitness", "health"],
+  "icons": [
+    {
+      "src": "./icons/ez-dit-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/ez-dit-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/ez-dit-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/ez-dit-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/ez-dit-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/ez-dit-maskable.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

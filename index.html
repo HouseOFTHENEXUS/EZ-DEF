@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#090d12">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="EZ-DIT Turtle Mode is an unpredictable defensive interruption timer for non-contact shadowboxing.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>EZ-DIT — Turtle Mode</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div id="app-shell" class="app-shell">
+      <header id="app-header" class="site-header">
+        <button class="brand" id="brand-home" type="button" data-view-target="setup-view" aria-label="EZ-DIT setup">
+          <span class="brand-mark" aria-hidden="true"><span>EZ</span></span>
+          <span class="brand-copy">
+            <strong>EZ-DIT</strong>
+            <small>DEFENSIVE INTERRUPT TRAINER</small>
+          </span>
+        </button>
+
+        <nav id="app-nav" class="app-nav" aria-label="Primary navigation">
+          <button class="nav-button is-current" type="button" data-view-target="setup-view" aria-current="page">Train</button>
+          <button class="nav-button" type="button" data-view-target="history-view">History</button>
+          <button class="nav-button" type="button" data-view-target="philosophy-view">Philosophy</button>
+        </nav>
+      </header>
+
+      <main id="main-content" tabindex="-1">
+        <section id="setup-view" class="view setup-view" data-view="setup" aria-labelledby="setup-title">
+          <div class="view-frame setup-layout">
+            <header class="setup-intro">
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> TURTLE MODE / V0.1</p>
+              <p class="product-expansion">Electric Zay Defensive Interrupt Trainer</p>
+              <h1 id="setup-title">Stay available<br><span>under interruption.</span></h1>
+              <p class="lead">Shadowbox naturally. When the defensive cue appears, interrupt your current action, defend, regain your boxing position, and continue.</p>
+
+              <div class="training-loop" aria-label="Training loop">
+                <span>Free boxing</span>
+                <span aria-hidden="true">→</span>
+                <strong>Defend</strong>
+                <span aria-hidden="true">→</span>
+                <span>Recover</span>
+                <span aria-hidden="true">→</span>
+                <span>Continue</span>
+              </div>
+
+              <blockquote>
+                <p>Offense must never remove defensive availability.</p>
+              </blockquote>
+            </header>
+
+            <form id="session-form" class="session-form" novalidate>
+              <div class="form-heading">
+                <div>
+                  <p class="section-index">01 / SESSION SETUP</p>
+                  <h2>Build your rounds</h2>
+                </div>
+                <button id="reset-defaults" class="text-button" type="button">Reset defaults</button>
+              </div>
+
+              <div class="settings-grid">
+                <div class="setting-card setting-card--compact">
+                  <label for="rounds-input">Number of rounds</label>
+                  <div class="number-control">
+                    <input id="rounds-input" name="rounds" type="number" inputmode="numeric" min="1" max="12" step="1" value="3" required aria-describedby="rounds-help">
+                    <span class="unit">ROUNDS</span>
+                  </div>
+                  <small id="rounds-help">Choose 1–12 rounds.</small>
+                </div>
+
+                <div class="setting-card setting-card--compact">
+                  <label for="round-duration">Round duration</label>
+                  <div class="select-control">
+                    <select id="round-duration" name="roundDuration" required>
+                      <option value="60">1:00</option>
+                      <option value="120">2:00</option>
+                      <option value="180" selected>3:00</option>
+                      <option value="custom">Custom</option>
+                    </select>
+                  </div>
+                  <div id="round-duration-custom-field" class="custom-duration" hidden>
+                    <label for="round-duration-custom">Custom seconds</label>
+                    <input id="round-duration-custom" name="roundDurationCustom" type="number" inputmode="numeric" min="15" max="3600" step="5" value="180">
+                  </div>
+                </div>
+
+                <div class="setting-card setting-card--compact">
+                  <label for="rest-duration">Rest duration</label>
+                  <div class="select-control">
+                    <select id="rest-duration" name="restDuration" required>
+                      <option value="30">0:30</option>
+                      <option value="60" selected>1:00</option>
+                      <option value="90">1:30</option>
+                      <option value="custom">Custom</option>
+                    </select>
+                  </div>
+                  <div id="rest-duration-custom-field" class="custom-duration" hidden>
+                    <label for="rest-duration-custom">Custom seconds</label>
+                    <input id="rest-duration-custom" name="restDurationCustom" type="number" inputmode="numeric" min="0" max="1800" step="5" value="60">
+                  </div>
+                </div>
+
+                <fieldset class="setting-card setting-card--wide interval-card" aria-describedby="interval-help interval-error">
+                  <legend>Cue timing window</legend>
+                  <div class="paired-inputs">
+                    <label>
+                      <span>Minimum</span>
+                      <span class="input-with-unit">
+                        <input id="min-interval" name="minInterval" type="number" inputmode="decimal" min="0.5" max="30" step="0.1" value="2.5" required>
+                        <span>SEC</span>
+                      </span>
+                    </label>
+                    <span class="range-divider" aria-hidden="true">TO</span>
+                    <label>
+                      <span>Maximum</span>
+                      <span class="input-with-unit">
+                        <input id="max-interval" name="maxInterval" type="number" inputmode="decimal" min="0.6" max="60" step="0.1" value="6" required>
+                        <span>SEC</span>
+                      </span>
+                    </label>
+                  </div>
+                  <small id="interval-help">Each interruption is generated dynamically inside this range.</small>
+                  <small id="interval-error" class="field-error" role="alert" hidden>Maximum interval must be greater than minimum.</small>
+                </fieldset>
+
+                <div class="setting-card setting-card--compact">
+                  <label for="recovery-lockout">Recovery lockout</label>
+                  <div class="input-with-unit">
+                    <input id="recovery-lockout" name="recoveryLockout" type="number" inputmode="decimal" min="0.25" max="10" step="0.05" value="1.25" required>
+                    <span>SEC</span>
+                  </div>
+                  <small>No cue can overlap this recovery window.</small>
+                </div>
+
+                <fieldset class="setting-card setting-card--wide cue-mode-card">
+                  <legend>Cue type</legend>
+                  <div class="segmented-control">
+                    <label>
+                      <input type="radio" name="cueMode" value="both" checked>
+                      <span>Visual + Audio</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="cueMode" value="visual">
+                      <span>Visual only</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="cueMode" value="audio">
+                      <span>Audio only</span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="setting-card setting-card--wide volume-card">
+                  <div class="label-row">
+                    <label for="volume">Cue volume</label>
+                    <output id="volume-output" for="volume">70%</output>
+                  </div>
+                  <input id="volume" class="range-input" name="volume" type="range" min="0" max="1" step="0.05" value="0.7">
+                  <div class="range-labels" aria-hidden="true"><span>Quiet</span><span>Full</span></div>
+                </div>
+              </div>
+
+              <p id="form-error" class="form-error" role="alert" aria-live="assertive" hidden></p>
+
+              <div class="start-actions">
+                <button id="enter-fullscreen" class="button button--secondary" type="button" aria-pressed="false">
+                  <span class="button-icon fullscreen-icon" aria-hidden="true"></span>
+                  Enter fullscreen
+                </button>
+                <button id="start-session" class="button button--primary" type="submit">
+                  <span>Start Turtle Session</span>
+                  <span class="button-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+              <p id="fullscreen-status" class="inline-status" role="status" aria-live="polite"></p>
+              <p class="start-note"><span aria-hidden="true">●</span> Your settings and session history stay on this device.</p>
+            </form>
+          </div>
+
+          <aside class="safety-notice" aria-label="Safety notice">
+            <strong>Train clear.</strong>
+            <span>Use clear training space and controlled movements. This tool provides timing cues; it does not evaluate technique or replace qualified coaching.</span>
+          </aside>
+        </section>
+
+        <section id="history-view" class="view interior-view" data-view="history" aria-labelledby="history-title" hidden>
+          <div class="view-frame narrow-frame">
+            <header class="interior-header">
+              <div>
+                <p class="section-index">LOCAL RECORD / THIS DEVICE</p>
+                <h1 id="history-title">Session history</h1>
+                <p>Objective session data and optional self-ratings. Most recent sessions appear first.</p>
+              </div>
+              <button id="clear-history" class="button button--danger-ghost" type="button">Clear history</button>
+            </header>
+
+            <ol id="history-list" class="history-list" aria-live="polite">
+              <li id="history-empty" class="empty-state">
+                <span class="empty-state-mark" aria-hidden="true">00</span>
+                <div>
+                  <h2>No sessions yet</h2>
+                  <p>Complete a Turtle Mode session and its timing record will appear here.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section id="philosophy-view" class="view interior-view philosophy-view" data-view="philosophy" aria-labelledby="philosophy-title" hidden>
+          <div class="view-frame philosophy-frame">
+            <header>
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> THE OPERATING IDEA</p>
+              <h1 id="philosophy-title">Turtle Mode</h1>
+              <p class="philosophy-lead">Turtle Mode trains defensive availability during self-generated boxing.</p>
+            </header>
+
+            <div class="philosophy-grid">
+              <div class="philosophy-copy">
+                <p>The athlete boxes freely until an unpredictable cue interrupts the interaction.</p>
+                <p>The goal is to solve the defensive interruption economically, maintain balance and awareness, regain an organized stance, and continue boxing.</p>
+              </div>
+
+              <div class="principle-panel">
+                <p class="section-index">DEFENSIVE SEQUENCE</p>
+                <ol class="principle-sequence" aria-label="Threat, Compact, Solve, Preserve, Reset, Read Again">
+                  <li>Threat</li>
+                  <li>Compact</li>
+                  <li>Solve</li>
+                  <li>Preserve</li>
+                  <li>Reset</li>
+                  <li>Read again</li>
+                </ol>
+              </div>
+            </div>
+
+            <blockquote class="philosophy-quote">
+              <p>The best defensive action is not simply the one that avoids the current problem. It should leave the athlete capable of making the next decision.</p>
+            </blockquote>
+
+            <p class="scope-note">This is a timing instrument—not a technique tutorial or automatic evaluation system.</p>
+          </div>
+        </section>
+
+        <section id="training-view" class="view training-view" data-view="training" data-training-state="countdown" aria-label="Turtle Mode training" hidden>
+          <div id="training-stage" class="training-stage">
+            <header class="training-statusbar">
+              <p id="round-label">ROUND 1 <span>/ 3</span></p>
+              <p id="mode-label"><span aria-hidden="true"></span> TURTLE MODE</p>
+              <p id="audio-status" class="audio-status" role="status" hidden></p>
+            </header>
+
+            <div class="timer-cluster" aria-live="off">
+              <p id="phase-label">GET READY</p>
+              <time id="main-timer" datetime="PT3M">03:00</time>
+              <div id="rest-context" class="rest-context">
+                <p id="next-round-label">NEXT: ROUND 2</p>
+                <p id="rest-ready" hidden>GET READY</p>
+              </div>
+            </div>
+
+            <div id="training-controls" class="training-controls" aria-label="Training controls">
+              <button id="pause-button" class="training-button" type="button">
+                <span class="pause-icon" aria-hidden="true"></span>
+                Pause
+              </button>
+              <button id="end-button" class="training-button training-button--end" type="button">
+                <span class="stop-icon" aria-hidden="true"></span>
+                End session
+              </button>
+            </div>
+
+            <div id="countdown-overlay" class="state-overlay countdown-overlay" aria-hidden="true">
+              <p>GET READY</p>
+              <strong id="countdown-value">3</strong>
+            </div>
+
+            <div id="cue-overlay" class="cue-overlay" role="alert" aria-live="assertive" aria-atomic="true" aria-hidden="true">
+              <strong id="cue-word">DEFEND</strong>
+              <span aria-hidden="true">INTERRUPT / SOLVE / RESET</span>
+            </div>
+
+            <div id="pause-overlay" class="state-overlay pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" aria-hidden="true">
+              <div class="pause-panel">
+                <p class="section-index">SESSION FROZEN</p>
+                <h2 id="pause-title">Paused</h2>
+                <p id="pause-position">Round 1 · 02:17 remaining</p>
+                <button id="resume-button" class="button button--primary" type="button">Resume with countdown</button>
+                <button id="pause-end-button" class="button button--quiet" type="button">End session</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="summary-view" class="view summary-view" data-view="summary" aria-labelledby="summary-title" hidden>
+          <div class="view-frame summary-frame">
+            <header class="summary-header">
+              <div class="complete-mark" aria-hidden="true"><span>✓</span></div>
+              <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> TURTLE MODE</p>
+              <h1 id="summary-title">Session complete</h1>
+              <p>Objective timing data from this session.</p>
+            </header>
+
+            <dl id="summary-stats" class="summary-stats">
+              <div class="stat stat--primary">
+                <dt>Total rounds</dt>
+                <dd id="stat-total-rounds" data-stat="rounds">3</dd>
+              </div>
+              <div class="stat stat--primary">
+                <dt>Active boxing</dt>
+                <dd id="stat-training-time" data-stat="trainingTime">09:00</dd>
+              </div>
+              <div class="stat stat--primary">
+                <dt>Defensive interruptions</dt>
+                <dd id="stat-total-cues" data-stat="cueCount">—</dd>
+              </div>
+              <div class="stat">
+                <dt>Interruptions / round</dt>
+                <dd id="stat-cues-per-round" data-stat="cuesPerRound">—</dd>
+              </div>
+              <div class="stat">
+                <dt>Average interval</dt>
+                <dd id="stat-average-interval" data-stat="averageInterval">—</dd>
+              </div>
+              <div class="stat">
+                <dt>Shortest interval</dt>
+                <dd id="stat-shortest-interval" data-stat="shortestInterval">—</dd>
+              </div>
+              <div class="stat">
+                <dt>Longest interval</dt>
+                <dd id="stat-longest-interval" data-stat="longestInterval">—</dd>
+              </div>
+            </dl>
+
+            <form id="rating-form" class="rating-form">
+              <div class="rating-heading">
+                <div>
+                  <p class="section-index">OPTIONAL / SUBJECTIVE</p>
+                  <h2>Quick self-rating</h2>
+                </div>
+                <p>Stored locally. No automatic conclusions.</p>
+              </div>
+
+              <fieldset>
+                <legend>How organized did your defense feel today?</legend>
+                <div class="number-rating" aria-label="Rate defensive organization from 1 to 5">
+                  <label><input type="radio" name="organizationRating" value="1"><span>1</span></label>
+                  <label><input type="radio" name="organizationRating" value="2"><span>2</span></label>
+                  <label><input type="radio" name="organizationRating" value="3"><span>3</span></label>
+                  <label><input type="radio" name="organizationRating" value="4"><span>4</span></label>
+                  <label><input type="radio" name="organizationRating" value="5"><span>5</span></label>
+                </div>
+                <div class="rating-scale-labels" aria-hidden="true"><span>Disorganized</span><span>Very organized</span></div>
+              </fieldset>
+
+              <fieldset>
+                <legend>How often did the cue catch you unable to immediately defend?</legend>
+                <div class="segmented-control segmented-control--rating">
+                  <label><input type="radio" name="caughtFrequency" value="rarely"><span>Rarely</span></label>
+                  <label><input type="radio" name="caughtFrequency" value="sometimes"><span>Sometimes</span></label>
+                  <label><input type="radio" name="caughtFrequency" value="often"><span>Often</span></label>
+                </div>
+              </fieldset>
+
+              <div class="rating-actions">
+                <button id="save-rating" class="button button--secondary" type="submit">Save self-rating</button>
+                <span id="rating-status" class="inline-status" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+
+            <div class="summary-actions">
+              <button id="run-again" class="button button--primary" type="button">Run again <span aria-hidden="true">→</span></button>
+              <button id="change-settings" class="button button--secondary" type="button">Change settings</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>EZ-DIT / ELECTRIC ZAY DEFENSIVE INTERRUPT TRAINER</span>
+        <span>TURTLE MODE ONLY</span>
+      </footer>
+    </div>
+
+    <dialog id="end-modal" class="confirmation-dialog" aria-labelledby="end-modal-title" aria-describedby="end-modal-description">
+      <form method="dialog">
+        <p class="section-index">CONFIRM ACTION</p>
+        <h2 id="end-modal-title">End this session?</h2>
+        <p id="end-modal-description">The active session will stop and its incomplete timing record will not be saved.</p>
+        <div class="dialog-actions">
+          <button id="continue-training" class="button button--primary" type="submit" value="continue">Continue training</button>
+          <button id="confirm-end-session" class="button button--danger" type="submit" value="end">End session</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="clear-history-modal" class="confirmation-dialog" aria-labelledby="clear-history-title" aria-describedby="clear-history-description">
+      <form method="dialog">
+        <p class="section-index">LOCAL DATA</p>
+        <h2 id="clear-history-title">Clear all history?</h2>
+        <p id="clear-history-description">This permanently removes every locally stored session and self-rating from this browser.</p>
+        <div class="dialog-actions">
+          <button id="cancel-clear-history" class="button button--secondary" type="submit" value="cancel">Keep history</button>
+          <button id="confirm-clear-history" class="button button--danger" type="submit" value="clear">Clear history</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="reset-defaults-modal" class="confirmation-dialog" aria-labelledby="reset-defaults-title" aria-describedby="reset-defaults-description">
+      <form method="dialog">
+        <p class="section-index">SESSION SETTINGS</p>
+        <h2 id="reset-defaults-title">Reset to defaults?</h2>
+        <p id="reset-defaults-description">This restores 3 × 3:00 rounds, 1:00 rest, a 2.5–6 second cue window, and Visual + Audio cues.</p>
+        <div class="dialog-actions">
+          <button id="cancel-reset-defaults" class="button button--secondary" type="submit" value="cancel">Keep settings</button>
+          <button id="confirm-reset-defaults" class="button button--danger" type="submit" value="reset">Reset defaults</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="live-region" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
